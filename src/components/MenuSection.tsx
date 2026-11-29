@@ -124,7 +124,7 @@ const MenuSection = ({ initialTab = "carta" }: { initialTab?: CartaTab }) => {
                 aria-pressed={tab === t.id}
                 className={`px-5 py-2.5 texto-cuerpo transition-colors duration-300 ${
                   tab === t.id
-                    ? "bg-foreground text-background"
+                    ? "bg-[#C9D1B4] text-foreground"
                     : "text-foreground hover:bg-foreground/10"
                 }`}
               >

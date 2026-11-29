@@ -12,7 +12,7 @@ const HeroSection = () => (
         <h1 className="wordmark uppercase whitespace-nowrap text-[clamp(40px,5.2vw,88px)] leading-none">La Yesca</h1>
 
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-          <button type="button" onClick={() => irASeccion("reservas")} className="hero-boton">
+          <button type="button" onClick={() => irASeccion("reservas")} className="hero-boton !bg-[#C9D1B4] !text-[#1A1D15] hover:!bg-[#B9C3A0]">
             Reservar mesa
           </button>
           <button type="button" onClick={() => irASeccion("carta")} className="hero-enlace">

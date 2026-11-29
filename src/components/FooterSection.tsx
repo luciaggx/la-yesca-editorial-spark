@@ -23,9 +23,7 @@ const FooterSection = ({ onOpenLegal }: FooterSectionProps) => (
           <h2 className="texto-titulo mb-3 md:mb-8">¿Dónde estamos?</h2>
           <p className="texto-cuerpo mb-4 md:mb-8">
             La Yesca está en pleno corazón de San Lorenzo de El Escorial, escondida en un
-            pequeño callejón de granito, justo detrás del mercado municipal. Un rincón con
-            encanto, rodeado de historia y con ese carácter tan especial de nuestro pueblo,
-            donde tradición y vida cotidiana se encuentran.
+            pequeño callejón de granito, justo detrás del mercado municipal.
           </p>
           <p className="texto-lead">Calle San Quintín, 4</p>
           <p className="texto-cuerpo mb-3 md:mb-6">28200 San Lorenzo de El Escorial, Madrid</p>
