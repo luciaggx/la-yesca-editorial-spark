@@ -7,7 +7,6 @@ const sections = [
   { id: "carta",         label: "La Carta",            sub: "Menú & Vinos" },
   { id: "eventos",       label: "Eventos",             sub: "Celebraciones & empresa" },
   { id: "regala",        label: "Regala La Yesca",     sub: "Bonos regalo" },
-  { id: "boutique",      label: "La Yesca Boutique",   sub: "Productos" },
   { id: "reservas",      label: "Reservas",            sub: "Google & TheFork" },
   { id: "contacto",      label: "Contacto",            sub: "Dónde estamos" },
 ];

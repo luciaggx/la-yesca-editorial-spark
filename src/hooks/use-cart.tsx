@@ -37,6 +37,7 @@ interface CartContextValue {
   setOpen: (open: boolean) => void;
   add: (name: string, qty: number) => void;
   setQty: (name: string, qty: number) => void;
+  clear: () => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -76,6 +77,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     });
   }, []);
 
+  const clear = useCallback(() => setQuantities({}), []);
+
   const value = useMemo(() => {
     const lines = products.flatMap(product => {
       const qty = quantities[product.name];
@@ -90,8 +93,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       setOpen,
       add,
       setQty,
+      clear,
     };
-  }, [quantities, open, add, setQty]);
+  }, [quantities, open, add, setQty, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };

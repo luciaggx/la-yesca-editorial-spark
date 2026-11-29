@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const sectionOrder = [
   "que-es", "quienes-somos", "carta", "eventos",
-  "regala", "boutique", "reservas", "contacto",
+  "regala", "reservas", "contacto",
 ];
 
 const sectionLabel: Record<string, string> = {
@@ -12,7 +12,6 @@ const sectionLabel: Record<string, string> = {
   "carta":         "La Carta",
   "eventos":       "Eventos",
   "regala":        "Regala La Yesca",
-  "boutique":      "La Yesca Boutique",
   "reservas":      "Reservas",
   "contacto":      "Contacto",
 };
