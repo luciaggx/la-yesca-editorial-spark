@@ -7,6 +7,7 @@ import QueEsSection         from "@/components/QueEsSection";
 import QuienesSomosSection  from "@/components/QuienesSomosSection";
 import MenuSection          from "@/components/MenuSection";
 import EventosSection       from "@/components/EventosSection";
+import DeliverySection      from "@/components/DeliverySection";
 import GiftExperienceSection from "@/components/GiftExperienceSection";
 import BoutiqueSection      from "@/components/BoutiqueSection";
 import BodegaSection        from "@/components/BodegaSection";
@@ -26,6 +27,7 @@ const secciones: Record<string, () => JSX.Element> = {
   "quienes-somos": () => <QuienesSomosSection />,
   carta:           () => <MenuSection />,
   eventos:         () => <EventosSection />,
+  delivery:        () => <DeliverySection />,
   regala:          () => <GiftExperienceSection />,
   boutique:        () => <BoutiqueSection />,
   bodega:          () => <BodegaSection />,

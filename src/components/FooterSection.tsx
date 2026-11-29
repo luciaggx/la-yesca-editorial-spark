@@ -11,6 +11,7 @@ const menu = [
   { label: "La Bodega", id: "bodega" },
   { label: "Regala La Yesca", id: "regala" },
   { label: "Eventos", id: "eventos" },
+  { label: "Delivery", id: "delivery" },
   { label: "Reservas", id: "reservas" },
 ];
 
