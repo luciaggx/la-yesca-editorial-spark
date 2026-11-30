@@ -12,10 +12,10 @@ const platforms = [
 
 const ReservationSection = () => (
   <section id="reservas" className="seccion">
-    <div className="marco grid grid-cols-[minmax(0,1fr)_36%] md:grid-cols-12 gap-x-4 md:gap-x-6 items-center">
+    <div className="marco grid grid-cols-[minmax(0,1fr)_48%] md:grid-cols-12 gap-x-4 md:gap-x-6 items-center">
       <Reveal className="md:col-span-6">
         <h2 className="texto-titulo mb-5">Reservas</h2>
-        <p className="texto-lead mb-6 md:mb-12">Elige tu plataforma preferida</p>
+        <p className="hidden md:block texto-lead mb-12">Elige tu plataforma preferida</p>
 
         <div className="space-y-4 md:space-y-7">
           {platforms.map((platform) => (
@@ -30,14 +30,15 @@ const ReservationSection = () => (
                 <span className="enlace-texto">{platform.name}</span>
                 <ArrowUpRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" />
               </span>
-              <span className="block texto-cuerpo mt-1">{platform.description}</span>
+              <span className="hidden md:block texto-cuerpo mt-1">{platform.description}</span>
             </a>
           ))}
         </div>
         <p className="texto-cuerpo mt-5 md:mt-9">
-          ¿Sois más de 6 personas?{" "}
+          <span className="hidden md:inline">¿Sois más de 6 personas?{" "}</span>
           <a href="mailto:layescataberna@gmail.com" className="enlace">
-            Escríbenos para grupos
+            <span className="md:hidden">Grupos de más de 6</span>
+            <span className="hidden md:inline">Escríbenos para grupos</span>
           </a>
         </p>
       </Reveal>

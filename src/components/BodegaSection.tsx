@@ -1,23 +1,22 @@
 import { Fragment, useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { bodegaData } from "@/data/bodega";
-import { formatEuros, useCart } from "@/hooks/use-cart";
+
+const formatEuros = (value: number) =>
+  `${value.toLocaleString("es-ES", { maximumFractionDigits: 2 })} €`;
 
 const CATEGORIA_INICIAL = "Tintos";
 const VINO_INICIAL = "Xérico";
 
 const BodegaSection = () => {
-  const { lines, count, add, setOpen } = useCart();
   const [categoria, setCategoria] = useState(CATEGORIA_INICIAL);
   const [nombre, setNombre] = useState(VINO_INICIAL);
-  const [anadido, setAnadido] = useState(false);
-  const temporizador = useRef<ReturnType<typeof setTimeout>>();
   const tiraRef = useRef<HTMLDivElement>(null);
   const activoRef = useRef<HTMLButtonElement>(null);
 
   const vinos = bodegaData.find((c) => c.title === categoria)?.wines ?? [];
   const indice = Math.max(0, vinos.findIndex((v) => v.name === nombre));
   const vino = vinos[indice];
-  const enCarrito = lines.find((l) => l.name === vino.name)?.qty ?? 0;
 
   const datos = [
     ["Bodega", vino.bodega],
@@ -26,11 +25,7 @@ const BodegaSection = () => {
   ].filter(([, valor]) => valor);
   const ficha = datos.length ? datos : [["Tipo", categoria]];
 
-  const elegir = (name: string) => {
-    clearTimeout(temporizador.current);
-    setAnadido(false);
-    setNombre(name);
-  };
+  const elegir = (name: string) => setNombre(name);
 
   const cambiarCategoria = (title: string) => {
     const primero = bodegaData.find((c) => c.title === title)?.wines[0];
@@ -39,15 +34,6 @@ const BodegaSection = () => {
   };
 
   const mover = (paso: number) => elegir(vinos[(indice + paso + vinos.length) % vinos.length].name);
-
-  const anadir = () => {
-    add(vino.name, 1);
-    setAnadido(true);
-    clearTimeout(temporizador.current);
-    temporizador.current = setTimeout(() => setAnadido(false), 1200);
-  };
-
-  useEffect(() => () => clearTimeout(temporizador.current), []);
 
   /* Con las flechas, la botella elegida puede quedar fuera de la tira: la trae a la vista */
   useEffect(() => {
@@ -72,13 +58,6 @@ const BodegaSection = () => {
             Vinos elegidos para acompañar la brasa. Llévatelos a casa.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="font-['Jost'] text-[13px] tracking-[0.18em] uppercase border border-foreground/40 px-3.5 py-2 md:px-[18px] md:py-3 transition-colors hover:bg-foreground/10"
-        >
-          Carrito · {count}
-        </button>
       </div>
 
       <div role="group" aria-label="Tipo de vino" className="flex md:flex-wrap gap-1.5 overflow-x-auto md:overflow-visible [scrollbar-width:none] border-b border-foreground/20 pb-3 md:pb-5">
@@ -150,16 +129,17 @@ const BodegaSection = () => {
             ) : (
               <span className="text-[17px] md:text-[22px] whitespace-nowrap">Precio a confirmar</span>
             )}
-            <button
-              type="button"
-              onClick={anadir}
-              className="font-['Jost'] w-full md:w-auto text-[11px] md:text-[13px] tracking-[0.14em] md:tracking-[0.22em] uppercase bg-[#C9D1B4] text-foreground px-2 py-3 md:px-8 md:py-[18px] transition-colors hover:bg-[#B9C3A0]"
-            >
-              {anadido ? "Añadido" : "Añadir al carrito"}
-            </button>
-            <span className="hidden md:inline font-['Jost'] text-[13px] tracking-[0.14em] uppercase text-foreground/60">
-              En carrito · {enCarrito}
-            </span>
+            {vino.enlace && (
+              <a
+                href={vino.enlace}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-['Jost'] w-full md:w-auto inline-flex items-center justify-center gap-2 text-[11px] md:text-[13px] tracking-[0.14em] md:tracking-[0.22em] uppercase bg-[#C9D1B4] text-foreground px-2 py-3 md:px-8 md:py-[18px] transition-colors hover:bg-[#B9C3A0]"
+              >
+                Comprar
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
       </div>

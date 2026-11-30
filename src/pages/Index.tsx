@@ -14,8 +14,6 @@ import ReservationSection   from "@/components/ReservationSection";
 import FooterSection        from "@/components/FooterSection";
 import CookieBanner         from "@/components/CookieBanner";
 import LegalModal           from "@/components/LegalModal";
-import CartSheet            from "@/components/CartSheet";
-import { CartProvider }     from "@/hooks/use-cart";
 
 const readHash = () => decodeURIComponent(window.location.hash.slice(1));
 
@@ -59,7 +57,6 @@ const Index = () => {
     : secciones[hash]?.();
 
   return (
-    <CartProvider>
     <MotionConfig reducedMotion="user">
     <div className="bg-background text-foreground overflow-x-clip">
       <Navbar />
@@ -74,7 +71,6 @@ const Index = () => {
         <HeroSection />
       )}
 
-      <CartSheet />
       <CookieBanner onOpenLegal={openLegal} />
       <LegalModal
         open={legalOpen}
@@ -83,7 +79,6 @@ const Index = () => {
       />
     </div>
     </MotionConfig>
-    </CartProvider>
   );
 };
 

@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, X } from "lucide-react";
-import { useCart } from "@/hooks/use-cart";
+import { X } from "lucide-react";
 import { irASeccion } from "@/lib/scroll";
 
 const navItems = [
@@ -32,7 +31,6 @@ const HamburgerIcon = () => (
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { count, setOpen: setCartOpen } = useCart();
 
   /* Bloquea el scroll del body cuando el panel está abierto */
   useEffect(() => {
@@ -78,20 +76,6 @@ const Navbar = () => {
               className="hidden sm:block texto-cuerpo text-[#1A1D15] border-b border-[#1A1D15] pb-0.5 hover:text-[#4A5530] transition-colors"
             >
               Reservas
-            </button>
-
-            {/* Carrito */}
-            <button
-              onClick={() => setCartOpen(true)}
-              className="text-foreground p-1 relative"
-              aria-label={count > 0 ? `Abrir carrito, ${count} ${count === 1 ? "artículo" : "artículos"}` : "Abrir carrito"}
-            >
-              <ShoppingBag className="w-5 h-5" strokeWidth={1.5} />
-              {count > 0 && (
-                <span className="absolute -top-1.5 -right-2 min-w-5 h-5 px-1 rounded-full bg-foreground text-background font-body text-[13px] leading-5 text-center">
-                  {count}
-                </span>
-              )}
             </button>
 
             {/* Hamburguesa */}

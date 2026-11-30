@@ -1,20 +1,9 @@
-import { toast } from "sonner";
+import { ArrowUpRight } from "lucide-react";
 import { giftMenus } from "@/data/regalos";
-import { useCart } from "@/hooks/use-cart";
 import DibujoGildas from "./DibujoGildas";
 import Reveal from "./Reveal";
 
 const GiftExperienceSection = () => {
-  const { add, setOpen } = useCart();
-
-  const addToCart = (name: string) => {
-    add(name, 1);
-    toast(`${name} añadido al carrito`, {
-      position: "top-center",
-      action: { label: "Ver carrito", onClick: () => setOpen(true) },
-    });
-  };
-
   return (
     <section id="regala" className="seccion bg-cream hero-texto">
       <div className="marco grid md:grid-cols-12 gap-x-6 gap-y-6 md:gap-y-12">
@@ -44,9 +33,17 @@ const GiftExperienceSection = () => {
                   </div>
                 )}
                 {menu.nota && <p className="texto-small mt-3 opacity-80">{menu.nota}</p>}
-                <button type="button" onClick={() => addToCart(menu.name)} className="hero-boton mt-5 md:mt-7">
-                  Añadir al carrito
-                </button>
+                {menu.enlace && (
+                  <a
+                    href={menu.enlace}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hero-boton mt-5 md:mt-7 inline-flex items-center gap-2"
+                  >
+                    Comprar
+                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </a>
+                )}
               </Reveal>
             </li>
           ))}

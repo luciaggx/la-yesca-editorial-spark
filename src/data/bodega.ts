@@ -15,6 +15,9 @@ export interface Wine {
   /* Foto real del vino, de src/assets/vinos.
      Sin foto se muestra una botella dibujada. */
   image?: string;
+  /* Dirección de la otra aplicación donde se compra este vino.
+     Sin enlace, el botón "Comprar" no se muestra. */
+  enlace?: string;
 }
 
 export interface WineCategory {
