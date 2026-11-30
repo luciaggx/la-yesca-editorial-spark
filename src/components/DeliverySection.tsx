@@ -243,7 +243,7 @@ const DeliverySection = () => (
       <div className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-10 md:items-center">
         <Reveal className="md:col-span-5">
           <p className="font-['Jost'] font-light text-[12px] md:text-[13px] tracking-[0.22em] uppercase mb-4 md:mb-6">
-            Delivery · Navidad
+            Take Away · Navidad
           </p>
           <h2 className="texto-titulo mb-4 md:mb-6">Carta de Navidad para llevar</h2>
           <p className="texto-lead mb-2">Encargos hasta el 22 de diciembre</p>

@@ -11,7 +11,7 @@ const menu = [
   { label: "La Bodega", id: "bodega" },
   { label: "Regala La Yesca", id: "regala" },
   { label: "Eventos", id: "eventos" },
-  { label: "Delivery", id: "delivery" },
+  { label: "Take Away", id: "delivery" },
   { label: "Reservas", id: "reservas" },
 ];
 
@@ -27,6 +27,9 @@ const FooterSection = ({ onOpenLegal }: FooterSectionProps) => (
           </p>
           <p className="texto-lead">Calle San Quintín, 4</p>
           <p className="texto-cuerpo mb-3 md:mb-6">28200 San Lorenzo de El Escorial, Madrid</p>
+          <a href="tel:+34686186079" className="enlace texto-cuerpo block w-fit mb-2 md:mb-3">
+            686 186 079
+          </a>
           <a href="mailto:layescataberna@gmail.com" className="enlace texto-cuerpo">
             layescataberna@gmail.com
           </a>

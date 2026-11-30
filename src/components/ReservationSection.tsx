@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import Reveal from "./Reveal";
+import cuerdasDibujo from "@/assets/cuerdas-dibujo.png";
 
 const GOOGLE_RESERVE_URL = "https://www.google.com/maps/reserve/v/dine/c/FMTRRPP6q6A?source=pa&hl=es-ES";
 const THEFORK_URL        = "https://www.thefork.es/restaurante/la-yesca-taberna-r860597";
@@ -11,13 +12,11 @@ const platforms = [
 
 const ReservationSection = () => (
   <section id="reservas" className="seccion">
-    <div className="marco grid md:grid-cols-12 gap-x-6 gap-y-6 md:gap-y-10 md:items-start">
-      <Reveal className="md:col-span-5">
+    <div className="marco grid grid-cols-[minmax(0,1fr)_36%] md:grid-cols-12 gap-x-4 md:gap-x-6 items-center">
+      <Reveal className="md:col-span-6">
         <h2 className="texto-titulo mb-5">Reservas</h2>
-        <p className="texto-lead">Elige tu plataforma preferida</p>
-      </Reveal>
+        <p className="texto-lead mb-6 md:mb-12">Elige tu plataforma preferida</p>
 
-      <Reveal delay={0.1} className="md:col-span-4 md:col-start-9">
         <div className="space-y-4 md:space-y-7">
           {platforms.map((platform) => (
             <a
@@ -41,6 +40,20 @@ const ReservationSection = () => (
             Escríbenos para grupos
           </a>
         </p>
+      </Reveal>
+
+      {/* Dibujo de las flores secas colgadas, siempre al lado del texto, sobre el fondo de la página */}
+      <Reveal delay={0.15} className="md:col-span-5 md:col-start-8">
+        <figure className="w-full max-w-[420px] ml-auto">
+          <img
+            src={cuerdasDibujo}
+            alt="Dibujo de ramilletes de flores secas colgados de cuerdas"
+            width={1400}
+            height={1920}
+            loading="lazy"
+            className="block w-full h-auto"
+          />
+        </figure>
       </Reveal>
     </div>
   </section>
