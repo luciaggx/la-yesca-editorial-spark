@@ -1,9 +1,13 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { bodegaData } from "@/data/bodega";
+import BotellaDibujada from "./BotellaDibujada";
 
 const formatEuros = (value: number) =>
   `${value.toLocaleString("es-ES", { maximumFractionDigits: 2 })} €`;
+
+/* Tienda online donde se compran los vinos y se piden a domicilio */
+const TIENDA = "https://layescataberna.last.shop/";
 
 const CATEGORIA_INICIAL = "Tintos";
 const VINO_INICIAL = "Xérico";
@@ -58,6 +62,15 @@ const BodegaSection = () => {
             Vinos elegidos para acompañar la brasa. Llévatelos a casa.
           </p>
         </div>
+        <a
+          href={TIENDA}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-['Jost'] inline-flex items-center gap-2 text-[11px] md:text-[13px] tracking-[0.14em] md:tracking-[0.22em] uppercase border-b border-foreground pb-1 transition-opacity hover:opacity-60"
+        >
+          Tienda online · envío a domicilio
+          <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+        </a>
       </div>
 
       <div role="group" aria-label="Tipo de vino" className="flex md:flex-wrap gap-1.5 overflow-x-auto md:overflow-visible [scrollbar-width:none] border-b border-foreground/20 pb-3 md:pb-5">
@@ -78,13 +91,17 @@ const BodegaSection = () => {
 
       <div className="grid grid-cols-[40%_minmax(0,1fr)] md:grid-cols-[minmax(0,min(38%,380px))_minmax(0,1fr)] items-start md:items-center gap-x-4 md:gap-x-[clamp(40px,6vw,96px)]">
         <div className="bg-[#E9E6D4]">
-          <img
-            src={vino.image}
-            alt={vino.name}
-            width={900}
-            height={1500}
-            className="block w-full h-auto mix-blend-multiply brightness-[1.12] contrast-[1.05]"
-          />
+          {vino.image ? (
+            <img
+              src={vino.image}
+              alt={vino.name}
+              width={900}
+              height={1500}
+              className="block w-full h-auto mix-blend-multiply brightness-[1.12] contrast-[1.05]"
+            />
+          ) : (
+            <BotellaDibujada tipo={vino.type} className="block w-full h-auto aspect-[3/5] py-[8%]" />
+          )}
         </div>
 
         <div className="flex flex-col gap-2.5 md:gap-[26px] min-w-0">
@@ -124,22 +141,33 @@ const BodegaSection = () => {
           </dl>
 
           <div className="flex flex-wrap items-center gap-x-7 gap-y-2 md:gap-y-[18px] border-t border-foreground/20 pt-2.5 md:pt-6">
-            {vino.bottle ? (
-              <span className="text-[40px] whitespace-nowrap tabular-nums">{formatEuros(Number(vino.bottle))}</span>
+            {vino.bottle || vino.glass ? (
+              <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+                {vino.bottle && (
+                  <span className="text-[40px] whitespace-nowrap tabular-nums">{formatEuros(Number(vino.bottle))}</span>
+                )}
+                {vino.glass && (
+                  <span
+                    className={`whitespace-nowrap tabular-nums ${
+                      vino.bottle ? "text-[17px] md:text-[21px] text-foreground/70" : "text-[28px] md:text-[34px]"
+                    }`}
+                  >
+                    {formatEuros(Number(vino.glass))} la copa
+                  </span>
+                )}
+              </div>
             ) : (
               <span className="text-[17px] md:text-[22px] whitespace-nowrap">Precio a confirmar</span>
             )}
-            {vino.enlace && (
-              <a
-                href={vino.enlace}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-['Jost'] w-full md:w-auto inline-flex items-center justify-center gap-2 text-[11px] md:text-[13px] tracking-[0.14em] md:tracking-[0.22em] uppercase bg-[#C9D1B4] text-foreground px-2 py-3 md:px-8 md:py-[18px] transition-colors hover:bg-[#B9C3A0]"
-              >
-                Comprar
-                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-            )}
+            <a
+              href={vino.enlace ?? TIENDA}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-['Jost'] w-full md:w-auto inline-flex items-center justify-center gap-2 text-[11px] md:text-[13px] tracking-[0.14em] md:tracking-[0.22em] uppercase bg-[#C9D1B4] text-foreground px-2 py-3 md:px-8 md:py-[18px] transition-colors hover:bg-[#B9C3A0]"
+            >
+              Comprar
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </div>
@@ -162,12 +190,16 @@ const BodegaSection = () => {
               }`}
             >
               <div className="bg-[#E9E6D4] aspect-[3/4] w-full overflow-hidden flex justify-center">
-                <img
-                  src={v.image}
-                  alt=""
-                  loading="lazy"
-                  className="w-auto max-w-none h-[118%] -mt-[6%] mix-blend-multiply brightness-[1.12]"
-                />
+                {v.image ? (
+                  <img
+                    src={v.image}
+                    alt=""
+                    loading="lazy"
+                    className="w-auto max-w-none h-[118%] -mt-[6%] mix-blend-multiply brightness-[1.12]"
+                  />
+                ) : (
+                  <BotellaDibujada tipo={v.type} className="h-full w-auto py-[6%]" />
+                )}
               </div>
               <span className={`text-[13px] md:text-[15px] leading-[1.2] border-t pt-1.5 ${activo ? "border-foreground" : "border-transparent"}`}>
                 {v.name}
