@@ -12,7 +12,7 @@ const platforms = [
 
 const ReservationSection = () => (
   <section id="reservas" className="seccion">
-    <div className="marco grid grid-cols-[minmax(0,1fr)_48%] md:grid-cols-12 gap-x-4 md:gap-x-6 items-center">
+    <div className="marco grid md:grid-cols-12 gap-x-6 gap-y-10 md:items-center">
       <Reveal className="md:col-span-6">
         <h2 className="texto-titulo mb-5">Reservas</h2>
         <p className="hidden md:block texto-lead mb-12">Elige tu plataforma preferida</p>
@@ -34,18 +34,17 @@ const ReservationSection = () => (
             </a>
           ))}
         </div>
-        <p className="texto-cuerpo mt-5 md:mt-9">
-          <span className="hidden md:inline">¿Sois más de 6 personas?{" "}</span>
+        <p className="hidden md:block texto-cuerpo mt-9">
+          ¿Sois más de 6 personas?{" "}
           <a href="mailto:layescataberna@gmail.com" className="enlace">
-            <span className="md:hidden">Grupos de más de 6</span>
-            <span className="hidden md:inline">Escríbenos para grupos</span>
+            Escríbenos para grupos
           </a>
         </p>
       </Reveal>
 
-      {/* Dibujo de las flores secas colgadas, siempre al lado del texto, sobre el fondo de la página */}
+      {/* Dibujo de las flores secas colgadas, al lado del texto en ordenador y debajo en el móvil */}
       <Reveal delay={0.15} className="md:col-span-5 md:col-start-8">
-        <figure className="w-full max-w-[420px] ml-auto">
+        <figure className="w-[85%] md:w-full max-w-[420px] mx-auto md:mr-0">
           <img
             src={cuerdasDibujo}
             alt="Dibujo de ramilletes de flores secas colgados de cuerdas"
