@@ -1,0 +1,17 @@
+[
+  {
+    "titulo": "Celebraciones y cumpleaños",
+    "descripcion": "Un menú a medida, con los sabores del monte y la brasa como protagonistas.",
+    "dibujo": "tarta"
+  },
+  {
+    "titulo": "Cenas privadas",
+    "descripcion": "El espacio solo para vosotros: menú cerrado, vinos elegidos y hasta 30 personas.",
+    "dibujo": "plato"
+  },
+  {
+    "titulo": "Eventos de empresa",
+    "descripcion": "Comidas de trabajo y presentaciones con el carácter de La Yesca.",
+    "dibujo": "copas"
+  }
+]

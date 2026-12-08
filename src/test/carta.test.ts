@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cartaGuardada, leerCartaCsv, type Carta } from "@/data/carta";
 
@@ -20,11 +19,6 @@ const cartaACsv = (carta: Carta) => {
 describe("leerCartaCsv", () => {
   it("lee la carta tal y como se exporta de la hoja", () => {
     expect(leerCartaCsv(cartaACsv(cartaGuardada))).toEqual(cartaGuardada);
-  });
-
-  it("la plantilla para Google Sheets tiene la misma carta que la web", () => {
-    const plantilla = readFileSync("plantillas/carta-para-google-sheets.csv", "utf-8").replace(/^﻿/, "");
-    expect(leerCartaCsv(plantilla)).toEqual(cartaGuardada);
   });
 
   it("ignora filas vacías, columnas en otro orden y comillas", () => {

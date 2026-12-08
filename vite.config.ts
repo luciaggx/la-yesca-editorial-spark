@@ -17,6 +17,15 @@ export default defineConfig(({ mode }) => ({
       overlay: false,
     },
   },
+  build: {
+    // Dos páginas: la web (index.html) y el panel de la dueña (panel.html), cada una con su propio código
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, "index.html"),
+        panel: path.resolve(__dirname, "panel.html"),
+      },
+    },
+  },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {
     alias: {

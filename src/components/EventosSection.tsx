@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import patioDeLosReyes from "@/assets/mundo/patio-de-los-reyes.jpg";
 import Reveal from "./Reveal";
+import { eventos, type DibujoEvento } from "@/data/eventos";
 
 const EMAIL = "layescataberna@gmail.com";
 /* Teléfono para reservas de eventos, p. ej. "+34 600 000 000". Si está vacío no se muestra */
@@ -76,23 +77,11 @@ const Dibujo = ({ children }: { children: React.ReactNode }) => (
   </svg>
 );
 
-const eventos = [
-  {
-    titulo: "Celebraciones y cumpleaños",
-    dibujo: <Tarta />,
-    descripcion: "Un menú a medida, con los sabores del monte y la brasa como protagonistas.",
-  },
-  {
-    titulo: "Cenas privadas",
-    dibujo: <PlatoConVela />,
-    descripcion: "El espacio solo para vosotros: menú cerrado, vinos elegidos y hasta 30 personas.",
-  },
-  {
-    titulo: "Eventos de empresa",
-    dibujo: <Copas />,
-    descripcion: "Comidas de trabajo y presentaciones con el carácter de La Yesca.",
-  },
-];
+const dibujos: Record<DibujoEvento, React.ReactNode> = {
+  tarta: <Tarta />,
+  plato: <PlatoConVela />,
+  copas: <Copas />,
+};
 
 const EventosSection = () => (
   <section id="eventos" className="seccion bg-tono hero-texto">
@@ -116,7 +105,7 @@ const EventosSection = () => (
           {eventos.map((ev, i) => (
             <li key={ev.titulo} className="border-b border-[#1A1D15]/25">
               <Reveal delay={0.08 + i * 0.06} className="grid grid-cols-[48px_minmax(0,1fr)] md:grid-cols-[64px_minmax(0,1fr)] items-center gap-x-5 md:gap-x-8 py-5 md:py-7">
-                <Dibujo>{ev.dibujo}</Dibujo>
+                <Dibujo>{dibujos[ev.dibujo ?? "tarta"] ?? dibujos.tarta}</Dibujo>
                 <div>
                   <h3 className="texto-subtitulo">{ev.titulo}</h3>
                   <p className="texto-cuerpo mt-1 md:mt-2 opacity-80">{ev.descripcion}</p>

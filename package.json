@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "panel:acceso": "node scripts/crear-acceso-panel.mjs"
   },
   "dependencies": {
     "@fontsource/jost": "^5.3.1",
