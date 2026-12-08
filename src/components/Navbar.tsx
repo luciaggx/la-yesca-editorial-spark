@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { irASeccion } from "@/lib/scroll";
+import { abrirLegal, type TipoLegal } from "@/lib/legal";
+import { abrirConfiguracionCookies } from "@/lib/consent";
 
 const navItems = [
   { label: "Qué es La Yesca",   id: "que-es" },
@@ -152,6 +154,17 @@ const Navbar = () => {
                 <p className="texto-small text-foreground">
                   La Yesca Taberna · San Lorenzo de El Escorial
                 </p>
+                {/* Textos legales accesibles desde cualquier pantalla */}
+                <div className="texto-small text-foreground/70 flex flex-wrap gap-x-4 gap-y-1 mt-3">
+                  {([["aviso-legal", "Aviso legal"], ["privacidad", "Privacidad"], ["cookies", "Cookies"]] as [TipoLegal, string][]).map(([tipo, texto]) => (
+                    <button key={tipo} type="button" onClick={() => { setMenuOpen(false); abrirLegal(tipo); }} className="underline underline-offset-2 hover:text-foreground">
+                      {texto}
+                    </button>
+                  ))}
+                  <button type="button" onClick={() => { setMenuOpen(false); abrirConfiguracionCookies(); }} className="underline underline-offset-2 hover:text-foreground">
+                    Configurar cookies
+                  </button>
+                </div>
               </div>
             </motion.aside>
           </>

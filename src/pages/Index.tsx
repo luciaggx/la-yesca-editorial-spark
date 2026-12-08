@@ -1,4 +1,4 @@
-import { useState, useEffect, type JSX } from "react";
+import { useState, useEffect, useCallback, type JSX } from "react";
 import { MotionConfig } from "framer-motion";
 
 import Navbar               from "@/components/Navbar";
@@ -14,6 +14,8 @@ import ReservationSection   from "@/components/ReservationSection";
 import FooterSection        from "@/components/FooterSection";
 import CookieBanner         from "@/components/CookieBanner";
 import LegalModal           from "@/components/LegalModal";
+import { alAbrirLegal, type TipoLegal } from "@/lib/legal";
+import { alAbrirConfiguracion } from "@/lib/consent";
 
 const readHash = () => decodeURIComponent(window.location.hash.slice(1));
 
@@ -32,8 +34,15 @@ const secciones: Record<string, () => JSX.Element> = {
 
 const Index = () => {
   const [legalOpen, setLegalOpen] = useState(false);
-  const [legalType, setLegalType] = useState<"privacidad" | "cookies" | null>(null);
+  const [legalType, setLegalType] = useState<TipoLegal | null>(null);
   const [hash, setHash] = useState(readHash);
+
+  /* Los textos legales se abren desde cualquier pantalla; al ir a configurar cookies se cierran */
+  useEffect(() => {
+    const quitarLegal = alAbrirLegal((tipo) => { setLegalType(tipo); setLegalOpen(true); });
+    const quitarCookies = alAbrirConfiguracion(() => setLegalOpen(false));
+    return () => { quitarLegal(); quitarCookies(); };
+  }, []);
 
   useEffect(() => {
     const onHash = () => setHash(readHash());
@@ -47,13 +56,10 @@ const Index = () => {
     window.scrollTo(0, 0);
   }, [hash]);
 
-  const openLegal = (type: "privacidad" | "cookies") => {
-    setLegalType(type);
-    setLegalOpen(true);
-  };
+  const cerrarLegal = useCallback(() => setLegalOpen(false), []);
 
   const seccion = hash === "contacto"
-    ? <FooterSection onOpenLegal={openLegal} />
+    ? <FooterSection />
     : secciones[hash]?.();
 
   return (
@@ -71,10 +77,10 @@ const Index = () => {
         <HeroSection />
       )}
 
-      <CookieBanner onOpenLegal={openLegal} />
+      <CookieBanner />
       <LegalModal
         open={legalOpen}
-        onClose={() => setLegalOpen(false)}
+        onClose={cerrarLegal}
         type={legalType}
       />
     </div>

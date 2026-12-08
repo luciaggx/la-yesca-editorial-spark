@@ -1,10 +1,50 @@
 import arbolSeta from "@/assets/arbol-seta.png";
 import { irASeccion } from "@/lib/scroll";
 import Reveal from "./Reveal";
+import { abrirLegal } from "@/lib/legal";
+import { abrirConfiguracionCookies, guardarConsentimiento, useConsentimiento } from "@/lib/consent";
 
-interface FooterSectionProps {
-  onOpenLegal: (type: "privacidad" | "cookies") => void;
-}
+const MAPA_URL = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3035.8!2d-4.1478!3d40.5894!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd4000000000000%3A0x0!2sC.+San+Quint%C3%ADn%2C+4%2C+28200+San+Lorenzo+de+El+Escorial%2C+Madrid!5e0!3m2!1ses!2ses!4v1700000000000";
+const ABRIR_EN_MAPS = "https://www.google.com/maps/search/?api=1&query=Calle+San+Quint%C3%ADn+4%2C+28200+San+Lorenzo+de+El+Escorial";
+
+/* El mapa de Google instala cookies de terceros: solo se carga con permiso.
+   Sin permiso se ve un hueco del mismo tamaño con la opción de cargarlo o abrirlo en Google Maps. */
+const MapaConsentido = () => {
+  const consentimiento = useConsentimiento();
+  const clases = "w-full h-[210px] md:h-[460px]";
+
+  if (consentimiento?.mapas) {
+    return (
+      <iframe
+        title="Ubicación La Yesca"
+        src={MAPA_URL}
+        width="100%"
+        height="460"
+        style={{ border: 0 }}
+        allowFullScreen
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        className={clases}
+      />
+    );
+  }
+
+  return (
+    <div className={`${clases} bg-background/60 border border-foreground/15 flex flex-col items-center justify-center text-center gap-4 px-6`}>
+      <p className="texto-small max-w-xs">
+        El mapa lo ofrece Google Maps, que instala cookies de Google. Lo cargamos solo si nos das permiso.
+      </p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <button type="button" onClick={() => guardarConsentimiento(true)} className="texto-small px-4 py-2 border border-foreground hover:bg-foreground hover:text-background transition-colors">
+          Cargar el mapa
+        </button>
+        <a href={ABRIR_EN_MAPS} target="_blank" rel="noopener noreferrer" className="texto-small px-4 py-2 border border-foreground hover:bg-foreground hover:text-background transition-colors">
+          Abrir en Google Maps
+        </a>
+      </div>
+    </div>
+  );
+};
 
 const menu = [
   { label: "La Carta", id: "carta" },
@@ -15,7 +55,7 @@ const menu = [
   { label: "Reservas", id: "reservas" },
 ];
 
-const FooterSection = ({ onOpenLegal }: FooterSectionProps) => (
+const FooterSection = () => (
   <footer id="contacto">
     <div className="seccion bg-tono">
       <div className="marco grid md:grid-cols-12 gap-x-6 gap-y-6 md:gap-y-12 md:items-start">
@@ -36,17 +76,7 @@ const FooterSection = ({ onOpenLegal }: FooterSectionProps) => (
         </Reveal>
 
         <Reveal delay={0.1} className="md:col-span-6 md:col-start-7">
-          <iframe
-            title="Ubicación La Yesca"
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3035.8!2d-4.1478!3d40.5894!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd4000000000000%3A0x0!2sC.+San+Quint%C3%ADn%2C+4%2C+28200+San+Lorenzo+de+El+Escorial%2C+Madrid!5e0!3m2!1ses!2ses!4v1700000000000"
-            width="100%"
-            height="460"
-            style={{ border: 0 }}
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="w-full h-[210px] md:h-[460px]"
-          />
+          <MapaConsentido />
         </Reveal>
       </div>
     </div>
@@ -88,11 +118,17 @@ const FooterSection = ({ onOpenLegal }: FooterSectionProps) => (
       <div className="border-t border-[#1A1D15]/20 pt-4 pb-6 md:pt-6 md:pb-8 texto-small flex flex-col gap-2">
         <div className="flex flex-wrap gap-x-6 gap-y-1">
           <p>© {new Date().getFullYear()} La Yesca</p>
-          <button type="button" onClick={() => onOpenLegal("privacidad")} className="enlace">
-            Política de Privacidad
+          <button type="button" onClick={() => abrirLegal("aviso-legal")} className="enlace">
+            Aviso legal
           </button>
-          <button type="button" onClick={() => onOpenLegal("cookies")} className="enlace">
-            Política de Cookies
+          <button type="button" onClick={() => abrirLegal("privacidad")} className="enlace">
+            Política de privacidad
+          </button>
+          <button type="button" onClick={() => abrirLegal("cookies")} className="enlace">
+            Política de cookies
+          </button>
+          <button type="button" onClick={abrirConfiguracionCookies} className="enlace">
+            Configurar cookies
           </button>
         </div>
         <p className="hidden md:block opacity-75">
