@@ -13,21 +13,63 @@ import { webcrypto as crypto } from "node:crypto";
 const ITERACIONES = 600_000;
 const SALIDA = "public/panel-acceso.json";
 
-/* Pregunta sin mostrar lo que se escribe */
-const preguntarOculto = (pregunta) =>
-  new Promise((ok) => {
-    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-    rl.stdoutMuted = false;
-    rl._writeToOutput = (s) => {
-      if (!rl.stdoutMuted) rl.output.write(s);
-      else if (s.includes("\n") || s.includes("\r")) rl.output.write("\n");
+/* Si no hay terminal (p. ej. datos por tubería), se leen las líneas en orden */
+let lineas = null;
+const siguienteLinea = () => {
+  if (!lineas) {
+    const rl = createInterface({ input: process.stdin });
+    const cola = [];
+    const esperando = [];
+    rl.on("line", (l) => (esperando.length ? esperando.shift()(l) : cola.push(l)));
+    rl.on("close", () => esperando.splice(0).forEach((ok) => ok("")));
+    lineas = () => new Promise((ok) => (cola.length ? ok(cola.shift()) : esperando.push(ok)));
+  }
+  return lineas();
+};
+
+/* Pregunta sin mostrar lo que se escribe: enseña un * por cada carácter */
+const preguntarOculto = async (pregunta) => {
+  process.stdout.write(pregunta);
+  if (!process.stdin.isTTY) {
+    const r = await siguienteLinea();
+    process.stdout.write("\n");
+    return r.trim();
+  }
+  return new Promise((ok) => {
+    const stdin = process.stdin;
+    let valor = "";
+    const terminar = () => {
+      stdin.off("data", alPulsar);
+      stdin.setRawMode(false);
+      stdin.pause();
+      process.stdout.write("\n");
+      /* quita las marcas que algunos terminales añaden al pegar */
+      ok(valor.replace(/\x1b\[[0-9;]*[~A-Za-z]/g, "").trim());
     };
-    rl.question(pregunta, (r) => {
-      rl.close();
-      ok(r.trim());
-    });
-    rl.stdoutMuted = true;
+    const alPulsar = (trozo) => {
+      for (const c of trozo) {
+        if (c === "\r" || c === "\n") return terminar();
+        if (c === "\u0003") {
+          process.stdout.write("\nCancelado.\n");
+          process.exit(130);
+        }
+        if (c === "\u007f" || c === "\b") {
+          if (valor) {
+            valor = valor.slice(0, -1);
+            process.stdout.write("\b \b");
+          }
+          continue;
+        }
+        valor += c;
+        if (c >= " ") process.stdout.write("*");
+      }
+    };
+    stdin.setRawMode(true);
+    stdin.setEncoding("utf8");
+    stdin.on("data", alPulsar);
+    stdin.resume();
   });
+};
 
 /* "https://github.com/usuario/repo.git" → "usuario/repo" */
 const repoDeGit = () => {
@@ -48,9 +90,16 @@ const main = async () => {
   if (!token) throw new Error("Falta el token.");
 
   /* Comprobar que el token puede escribir en el repositorio */
-  const r = await fetch(`https://api.github.com/repos/${repo}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
-  });
+  console.log("Comprobando el token con GitHub…");
+  let r;
+  try {
+    r = await fetch(`https://api.github.com/repos/${repo}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch {
+    throw new Error("No se pudo hablar con GitHub (¿hay internet?). Vuelve a intentarlo.");
+  }
   if (!r.ok) throw new Error(`GitHub no acepta el token (${r.status}). ¿Tiene acceso a ${repo}?`);
   const info = await r.json();
   if (info.permissions && !info.permissions.push) throw new Error("El token puede leer pero no escribir. Dale «Contents: Read and write».");
@@ -74,6 +123,7 @@ const main = async () => {
   const datos = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, clave, new TextEncoder().encode(token));
 
   const acceso = { version: 1, repo, rama, iteraciones: ITERACIONES, sal: aBase64(sal), iv: aBase64(iv), datos: aBase64(new Uint8Array(datos)) };
+  console.log("Cifrando…");
   writeFileSync(SALIDA, JSON.stringify(acceso, null, 2) + "\n");
 
   console.log(`\n✓ Guardado en ${SALIDA}`);
@@ -82,5 +132,5 @@ const main = async () => {
 
 main().catch((e) => {
   console.error(`\n✗ ${e.message}\n`);
-  process.exit(1);
+  process.exitCode = 1;
 });
