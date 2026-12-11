@@ -1,12 +1,17 @@
 import fotoJorgeAsenjo from "@/assets/jorge-asenjo.jpg";
 import fotoAnaLazaro from "@/assets/ana-lazaro.jpg";
 import fotoDelantales from "@/assets/delantales.jpg";
+import fotoCiervo from "@/assets/mundo/ciervo-tinta.webp";
 import Reveal from "./Reveal";
 
 interface Persona {
   nombre: string;
   rol: string;
   foto?: string;
+  /** Texto alternativo cuando la foto no es un retrato de la persona */
+  alt?: string;
+  /** Encuadre de la foto dentro del marco 4/5 */
+  encuadre?: string;
   parrafos: string[];
 }
 
@@ -23,6 +28,9 @@ const equipo: Persona[] = [
   {
     nombre: "Jorge Casado",
     rol: "Operaciones",
+    foto: fotoCiervo,
+    alt: "Grabado de un ciervo junto a un árbol",
+    encuadre: "object-[80%_center]",
     parrafos: [
       "Cocinero formado en Le Cordon Bleu. Lleva las operaciones de La Yesca: la gestión, la organización y todo lo que hace que la casa funcione.",
       "Lo compagina con La Desmedida, su hamburguesería en el centro de San Lorenzo de El Escorial.",
@@ -51,11 +59,11 @@ const PersonaBlock = ({ persona, index }: { persona: Persona; index: number }) =
       }`}>
         <img
           src={foto}
-          alt={persona.foto ? persona.nombre : "Delantales de La Yesca colgados en una pared de piedra"}
+          alt={persona.foto ? persona.alt ?? persona.nombre : "Delantales de La Yesca colgados en una pared de piedra"}
           width={800}
           height={1000}
           loading="lazy"
-          className="w-full aspect-[4/5] object-cover"
+          className={`w-full aspect-[4/5] object-cover ${persona.encuadre ?? ""}`}
         />
       </Reveal>
       <div className={`contents md:block ${izquierda ? "md:col-span-6 md:col-start-7" : "md:col-span-7 md:col-start-1"}`}>
