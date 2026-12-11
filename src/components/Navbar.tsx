@@ -10,6 +10,7 @@ const navItems = [
   { label: "Quiénes somos",     id: "quienes-somos" },
   { label: "La Carta",          id: "carta" },
   { label: "Eventos",           id: "eventos" },
+  { label: "Delivery",          id: "a-domicilio" },
   { label: "Take Away",         id: "delivery" },
   { label: "Regala La Yesca",   id: "regala" },
   { label: "La Bodega",         id: "bodega" },
