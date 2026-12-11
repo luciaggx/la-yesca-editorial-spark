@@ -16,45 +16,15 @@ import cartaEntrantes from "@/assets/delivery/carta-entrantes.jpg";
 import cartaPrincipales from "@/assets/delivery/carta-principales.jpg";
 import cartaPostres from "@/assets/delivery/carta-postres.jpg";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { takeaway } from "@/data/takeaway";
 import Reveal from "./Reveal";
 
-/* Enlace a la plataforma de delivery donde se vende el menú, p. ej. "https://glovoapp.com/…".
-   Mientras esté vacío, el botón principal es la llamada para encargar */
-const ENLACE_PLATAFORMA: string = "";
-/* Nombre que sale en el botón: "Pedir en Glovo", "Pedir en Uber Eats"… */
-const PLATAFORMA = "la app de delivery";
+/* Los textos, los platos y el enlace de pedido se editan desde el panel (src/data/takeaway.json).
+   Las fotos de los platos y las páginas de la carta original son imágenes fijas de aquí abajo:
+   desde el panel solo se pueden mostrar u ocultar. */
 const TELEFONO = "686 186 079";
-
-const carta = [
-  {
-    titulo: "Entrantes",
-    platos: [
-      { nombre: "Rillette de caza menor", precio: "9€" },
-      { nombre: "Paté de campaña de pato azulón y faisán", precio: "22€" },
-      { nombre: "Gilda de pato", nota: "1 ud", precio: "3,80€" },
-      { nombre: "Ensalada de pimientos y anguila", precio: "24€" },
-      { nombre: "Ensaladilla rusa con perdiz", precio: "15€" },
-      { nombre: "Croquetas de jamón ibérico", nota: "6 uds", precio: "15€" },
-    ],
-  },
-  {
-    titulo: "Principales",
-    platos: [
-      { nombre: "Albóndigas de corzo", nota: "6 uds", precio: "25€" },
-      { nombre: "Jarrete de jabalí", precio: "21€" },
-      { nombre: "Callos de La Yesca", precio: "23€" },
-      { nombre: "Bacalao al pilpil y piperrada", nota: "250 g", precio: "21€" },
-    ],
-  },
-  {
-    titulo: "Postres",
-    platos: [
-      { nombre: "Flan con nata", precio: "6€" },
-      { nombre: "Tarta de queso", precio: "7€" },
-      { nombre: "Tabla de quesos artesanos", precio: "26€" },
-    ],
-  },
-];
+const ENLACE_PLATAFORMA = takeaway.enlace;
+const PLATAFORMA = takeaway.plataforma || "la app de delivery";
 
 const fotos = [
   { src: rillette,         plato: "Rillette de caza menor" },
@@ -115,7 +85,7 @@ const GaleriaPlatos = () => {
         onTouchStart={pausarUnRato}
         onFocus={pausar}
         className="flex gap-3 md:gap-5 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        aria-label="Fotos de los platos de la Carta de Navidad"
+        aria-label={`Fotos de los platos: ${takeaway.titulo}`}
       >
         {fotos.map((f) => (
           <li key={f.plato} className="snap-start shrink-0 w-[72%] sm:w-[44%]">
@@ -186,9 +156,9 @@ const CartaOriginal = () => {
 
       <Dialog open={pagina !== null} onOpenChange={(o) => !o && setAbierta(null)}>
         <DialogContent className="max-w-[min(92vw,640px)] p-0 gap-0 border-0 bg-transparent shadow-none text-[#E9E6D4] sm:rounded-none">
-          <DialogTitle className="sr-only">Carta de Navidad · {pagina?.titulo}</DialogTitle>
+          <DialogTitle className="sr-only">{takeaway.titulo} · {pagina?.titulo}</DialogTitle>
           {pagina && (
-            <img src={pagina.src} alt={`Carta de Navidad para llevar: ${pagina.titulo}`} className="w-full max-h-[80vh] object-contain" />
+            <img src={pagina.src} alt={`${takeaway.titulo}: ${pagina.titulo}`} className="w-full max-h-[80vh] object-contain" />
           )}
           <div className="flex items-center justify-between mt-3">
             <button type="button" onClick={() => pasar(-1)} className="p-2.5 border border-[#E9E6D4]/40 hover:bg-[#E9E6D4]/10" aria-label="Página anterior">
@@ -241,26 +211,30 @@ const DeliverySection = () => (
 
       {/* Apertura: título y pedido a la izquierda, los platos en fotos a la derecha */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-10 md:items-center">
-        <Reveal className="md:col-span-5">
-          <p className="font-['Jost'] font-light text-[12px] md:text-[13px] tracking-[0.22em] uppercase mb-4 md:mb-6">
-            Take Away · Navidad
-          </p>
-          <h2 className="texto-titulo mb-4 md:mb-6">Carta de Navidad para llevar</h2>
-          <p className="texto-lead mb-2">Encargos hasta el 22 de diciembre</p>
-          <p className="texto-cuerpo opacity-80 max-w-[38ch] mb-8 md:mb-10">
-            Los platos de La Yesca, listos para tu mesa. Todos vienen con instrucciones para su correcta regeneración.
-          </p>
+        <Reveal className={takeaway.fotos ? "md:col-span-5" : "md:col-span-8"}>
+          {takeaway.etiqueta && (
+            <p className="font-['Jost'] font-light text-[12px] md:text-[13px] tracking-[0.22em] uppercase mb-4 md:mb-6">
+              {takeaway.etiqueta}
+            </p>
+          )}
+          <h2 className="texto-titulo mb-4 md:mb-6">{takeaway.titulo}</h2>
+          {takeaway.subtitulo && <p className="texto-lead mb-2">{takeaway.subtitulo}</p>}
+          {takeaway.descripcion && (
+            <p className="texto-cuerpo opacity-80 max-w-[38ch] mb-8 md:mb-10">{takeaway.descripcion}</p>
+          )}
           <BotonesPedido />
         </Reveal>
 
-        <Reveal delay={0.1} className="min-w-0 md:col-span-7">
-          <GaleriaPlatos />
-        </Reveal>
+        {takeaway.fotos && (
+          <Reveal delay={0.1} className="min-w-0 md:col-span-7">
+            <GaleriaPlatos />
+          </Reveal>
+        )}
       </div>
 
       {/* La carta, en tres columnas en el ordenador */}
       <div className="mt-16 md:mt-28 grid grid-cols-1 md:grid-cols-3 gap-x-10 lg:gap-x-16 gap-y-10">
-        {carta.map((grupo, i) => (
+        {takeaway.apartados.map((grupo, i) => (
           <Reveal key={grupo.titulo} delay={0.06 * i}>
             <h3 className="texto-subtitulo pb-2 mb-2 border-b border-[#1A1D15]/25">{grupo.titulo}</h3>
             <ul>
@@ -270,7 +244,7 @@ const DeliverySection = () => (
                     {plato.nombre}
                     {plato.nota && <span className="texto-small opacity-70"> · {plato.nota}</span>}
                   </span>
-                  <span className="tabular-nums whitespace-nowrap">{plato.precio}</span>
+                  {plato.precio && <span className="tabular-nums whitespace-nowrap">{plato.precio}</span>}
                 </li>
               ))}
             </ul>
@@ -278,17 +252,19 @@ const DeliverySection = () => (
         ))}
       </div>
 
-      <Reveal className="mt-10 md:mt-14">
-        <CartaOriginal />
-      </Reveal>
+      {takeaway.fotos && (
+        <Reveal className="mt-10 md:mt-14">
+          <CartaOriginal />
+        </Reveal>
+      )}
 
       {/* Cierre: recordatorio de fecha y pedido */}
       <Reveal className="mt-16 md:mt-24 bg-[#2A3320] text-[#E9E6D4] p-6 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6 md:gap-10">
         <div>
           <h3 className="texto-subtitulo mb-1.5">Haz tu pedido</h3>
-          <p className="texto-small text-[#C9D1B4] max-w-[52ch]">
-            Hasta el 22 de diciembre. Por teléfono, indícanos datos, unidades y fecha de recogida.
-          </p>
+          {takeaway.cierre && (
+            <p className="texto-small text-[#C9D1B4] max-w-[52ch]">{takeaway.cierre}</p>
+          )}
         </div>
         <BotonesPedido claro />
       </Reveal>

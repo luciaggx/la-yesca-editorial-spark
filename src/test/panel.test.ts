@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { webcrypto } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { aTexto, limpiarCarta, limpiarEventos, limpiarRegalos, problemas } from "@/panel/limpiar";
+import { aTexto, limpiarCarta, limpiarEventos, limpiarRegalos, limpiarTakeAway, problemas } from "@/panel/limpiar";
+import type { TakeAway } from "@/data/takeaway";
 import { descifrarToken } from "@/panel/cifrado";
 
 const leer = (ruta: string) => readFileSync(ruta, "utf-8");
@@ -12,6 +13,7 @@ describe("panel: limpiar antes de publicar", () => {
       ["src/data/carta.json", limpiarCarta],
       ["src/data/eventos.json", limpiarEventos],
       ["src/data/regalos.json", limpiarRegalos],
+      ["src/data/takeaway.json", limpiarTakeAway],
     ] as const) {
       const texto = leer(ruta);
       expect(aTexto((limpiar as (x: unknown) => unknown)(JSON.parse(texto)))).toBe(texto);
@@ -33,6 +35,21 @@ describe("panel: limpiar antes de publicar", () => {
       { name: "Otro", price: 30, enlace: "tienda.com" },
     ]);
     expect(fallos).toHaveLength(2);
+  });
+
+  it("Take Away: quita platos vacíos y avisa si falta el título, los platos o el https del enlace", () => {
+    const vacio: TakeAway = {
+      etiqueta: "", titulo: " ", subtitulo: "", descripcion: "",
+      apartados: [{ titulo: "Postres", platos: [{ nombre: " ", precio: "6€" }] }],
+      cierre: "", fotos: false, plataforma: "", enlace: "glovo.com",
+    };
+    expect(limpiarTakeAway(vacio).apartados).toEqual([]);
+    expect(problemas([[{ titulo: "A", platos: [{ nombre: "x" }] }]], [], [], vacio)).toHaveLength(3);
+
+    const bien: TakeAway = { ...vacio, titulo: "Para llevar", enlace: "https://glovoapp.com/x",
+      apartados: [{ titulo: " Postres ", platos: [{ nombre: " Flan ", nota: " ", precio: " 6€ " }] }] };
+    expect(limpiarTakeAway(bien).apartados).toEqual([{ titulo: "Postres", platos: [{ nombre: "Flan", precio: "6€" }] }]);
+    expect(problemas([[{ titulo: "A", platos: [{ nombre: "x" }] }]], [], [], bien)).toEqual([]);
   });
 });
 

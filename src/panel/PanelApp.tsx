@@ -3,29 +3,34 @@ import { ArrowUpRight, Check, Loader2, LogOut } from "lucide-react";
 import type { Carta } from "@/data/carta";
 import type { Evento } from "@/data/eventos";
 import type { GiftMenu } from "@/data/regalos";
+import type { TakeAway } from "@/data/takeaway";
 import { descifrarToken, type Acceso } from "./cifrado";
 import { ErrorGitHub, comprobarAcceso, estadoDespliegue, leerJson, publicar, shaActual, type Repo } from "./github";
-import { aTexto, limpiarCarta, limpiarEventos, limpiarRegalos, problemas } from "./limpiar";
+import { aTexto, limpiarCarta, limpiarEventos, limpiarRegalos, limpiarTakeAway, problemas } from "./limpiar";
 import EditorCarta from "./EditorCarta";
 import EditorEventos from "./EditorEventos";
 import EditorRegalos from "./EditorRegalos";
+import EditorTakeAway from "./EditorTakeAway";
 import { Tarjeta } from "./ui";
 
-/* Panel de la dueña: entra con su contraseña, edita la carta, los eventos y Regala La Yesca,
+/* Panel de la dueña: entra con su contraseña, edita la carta, los eventos, Regala La Yesca y el Take Away,
    y al publicar se hace un commit en GitHub que vuelve a desplegar la web sola. */
 
 const RUTAS = {
   carta: "src/data/carta.json",
   eventos: "src/data/eventos.json",
   regalos: "src/data/regalos.json",
+  takeaway: "src/data/takeaway.json",
 } as const;
 
 type Seccion = keyof typeof RUTAS;
+const SECCIONES = Object.keys(RUTAS) as Seccion[];
 
 const NOMBRES: Record<Seccion, string> = {
   carta: "La carta",
   eventos: "Eventos",
   regalos: "Regala La Yesca",
+  takeaway: "Take Away",
 };
 
 const CLAVE_SESION = "la-yesca-panel";
@@ -35,10 +40,14 @@ interface Datos {
   carta: Carta;
   eventos: Evento[];
   regalos: GiftMenu[];
+  takeaway: TakeAway;
 }
 
-const limpiadores = { carta: limpiarCarta, eventos: limpiarEventos, regalos: limpiarRegalos } as const;
-const textoLimpio = (s: Seccion, d: Datos) => aTexto((limpiadores[s] as (x: unknown) => unknown)(d[s]));
+const limpiadores = { carta: limpiarCarta, eventos: limpiarEventos, regalos: limpiarRegalos, takeaway: limpiarTakeAway } as const;
+const limpiar = <S extends Seccion>(s: S, d: Datos) => (limpiadores[s] as (x: unknown) => Datos[S])(d[s]);
+const textoLimpio = (s: Seccion, d: Datos) => aTexto(limpiar(s, d));
+/* Un valor por sección, p. ej. el texto limpio de cada una */
+const porSeccion = <T,>(f: (s: Seccion) => T) => Object.fromEntries(SECCIONES.map((s) => [s, f(s)])) as Record<Seccion, T>;
 
 const mensajeError = (e: unknown) => {
   if (e instanceof ErrorGitHub) {
@@ -238,15 +247,11 @@ const PanelApp = () => {
 
   /* Lee los datos actuales de la web desde GitHub */
   const cargar = useCallback(async (r: Repo) => {
-    const [carta, eventos, regalos] = await Promise.all([
-      leerJson<Carta>(r, RUTAS.carta),
-      leerJson<Evento[]>(r, RUTAS.eventos),
-      leerJson<GiftMenu[]>(r, RUTAS.regalos),
-    ]);
-    const nuevos: Datos = { carta: carta.datos, eventos: eventos.datos, regalos: regalos.datos };
+    const leidos = await Promise.all(SECCIONES.map((s) => leerJson<unknown>(r, RUTAS[s])));
+    const nuevos = Object.fromEntries(SECCIONES.map((s, i) => [s, leidos[i].datos])) as unknown as Datos;
     setDatos(nuevos);
-    setOriginales({ carta: textoLimpio("carta", nuevos), eventos: textoLimpio("eventos", nuevos), regalos: textoLimpio("regalos", nuevos) });
-    setShas({ carta: carta.sha, eventos: eventos.sha, regalos: regalos.sha });
+    setOriginales(porSeccion((s) => textoLimpio(s, nuevos)));
+    setShas(Object.fromEntries(SECCIONES.map((s, i) => [s, leidos[i].sha])) as Record<Seccion, string>);
   }, []);
 
   const entrar = useCallback(
@@ -281,7 +286,7 @@ const PanelApp = () => {
   }, [entrar]);
 
   const cambiadas = useMemo(
-    () => (datos && originales ? (Object.keys(RUTAS) as Seccion[]).filter((s) => textoLimpio(s, datos) !== originales[s]) : []),
+    () => (datos && originales ? SECCIONES.filter((s) => textoLimpio(s, datos) !== originales[s]) : []),
     [datos, originales],
   );
 
@@ -301,7 +306,7 @@ const PanelApp = () => {
   const publicarCambios = async () => {
     if (!repo || !datos || !shas || !cambiadas.length) return;
 
-    const fallos = problemas(datos.carta, datos.eventos, datos.regalos);
+    const fallos = problemas(datos.carta, datos.eventos, datos.regalos, datos.takeaway);
     if (fallos.length) {
       setPublicacion({ fase: "error", mensaje: fallos[0] });
       return;
@@ -323,11 +328,7 @@ const PanelApp = () => {
         return;
       }
 
-      const limpios: Datos = {
-        carta: limpiarCarta(datos.carta),
-        eventos: limpiarEventos(datos.eventos),
-        regalos: limpiarRegalos(datos.regalos),
-      };
+      const limpios = porSeccion((s) => limpiar(s, datos)) as unknown as Datos;
       const sha = await publicar(
         repo,
         cambiadas.map((s) => ({ ruta: RUTAS[s], contenido: aTexto(limpios[s]) })),
@@ -338,7 +339,7 @@ const PanelApp = () => {
       await Promise.all(cambiadas.map(async (s) => (nuevosShas[s] = await shaActual(repo, RUTAS[s], sha))));
       setShas(nuevosShas);
       setDatos(limpios);
-      setOriginales({ carta: textoLimpio("carta", limpios), eventos: textoLimpio("eventos", limpios), regalos: textoLimpio("regalos", limpios) });
+      setOriginales(porSeccion((s) => textoLimpio(s, limpios)));
       setPublicacion({ fase: "desplegando" });
       seguirDespliegue(repo, sha);
     } catch (e) {
@@ -366,7 +367,7 @@ const PanelApp = () => {
 
   const descartar = () => {
     if (!originales || !confirm("¿Descartar todos los cambios sin publicar?")) return;
-    setDatos({ carta: JSON.parse(originales.carta), eventos: JSON.parse(originales.eventos), regalos: JSON.parse(originales.regalos) });
+    setDatos(porSeccion((s) => JSON.parse(originales[s])) as unknown as Datos);
     setPublicacion({ fase: "inactiva" });
   };
 
@@ -426,7 +427,7 @@ const PanelApp = () => {
           </div>
         </div>
         <nav className="max-w-[860px] mx-auto px-4 md:px-6 mt-3 flex gap-1 overflow-x-auto" aria-label="Secciones">
-          {(Object.keys(RUTAS) as Seccion[]).map((s) => (
+          {SECCIONES.map((s) => (
             <button
               key={s}
               type="button"
@@ -447,6 +448,7 @@ const PanelApp = () => {
         {seccion === "carta" && <EditorCarta carta={datos.carta} onCambio={editar("carta")} />}
         {seccion === "eventos" && <EditorEventos eventos={datos.eventos} onCambio={editar("eventos")} />}
         {seccion === "regalos" && <EditorRegalos menus={datos.regalos} onCambio={editar("regalos")} />}
+        {seccion === "takeaway" && <EditorTakeAway takeaway={datos.takeaway} onCambio={editar("takeaway")} />}
       </main>
 
       <Barra

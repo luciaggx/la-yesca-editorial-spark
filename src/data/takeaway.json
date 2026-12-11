@@ -1,0 +1,83 @@
+{
+  "etiqueta": "Take Away · Navidad",
+  "titulo": "Carta de Navidad para llevar",
+  "subtitulo": "Encargos hasta el 22 de diciembre",
+  "descripcion": "Los platos de La Yesca, listos para tu mesa. Todos vienen con instrucciones para su correcta regeneración.",
+  "apartados": [
+    {
+      "titulo": "Entrantes",
+      "platos": [
+        {
+          "nombre": "Rillette de caza menor",
+          "precio": "9€"
+        },
+        {
+          "nombre": "Paté de campaña de pato azulón y faisán",
+          "precio": "22€"
+        },
+        {
+          "nombre": "Gilda de pato",
+          "nota": "1 ud",
+          "precio": "3,80€"
+        },
+        {
+          "nombre": "Ensalada de pimientos y anguila",
+          "precio": "24€"
+        },
+        {
+          "nombre": "Ensaladilla rusa con perdiz",
+          "precio": "15€"
+        },
+        {
+          "nombre": "Croquetas de jamón ibérico",
+          "nota": "6 uds",
+          "precio": "15€"
+        }
+      ]
+    },
+    {
+      "titulo": "Principales",
+      "platos": [
+        {
+          "nombre": "Albóndigas de corzo",
+          "nota": "6 uds",
+          "precio": "25€"
+        },
+        {
+          "nombre": "Jarrete de jabalí",
+          "precio": "21€"
+        },
+        {
+          "nombre": "Callos de La Yesca",
+          "precio": "23€"
+        },
+        {
+          "nombre": "Bacalao al pilpil y piperrada",
+          "nota": "250 g",
+          "precio": "21€"
+        }
+      ]
+    },
+    {
+      "titulo": "Postres",
+      "platos": [
+        {
+          "nombre": "Flan con nata",
+          "precio": "6€"
+        },
+        {
+          "nombre": "Tarta de queso",
+          "precio": "7€"
+        },
+        {
+          "nombre": "Tabla de quesos artesanos",
+          "precio": "26€"
+        }
+      ]
+    }
+  ],
+  "cierre": "Hasta el 22 de diciembre. Por teléfono, indícanos datos, unidades y fecha de recogida.",
+  "fotos": true,
+  "plataforma": "",
+  "enlace": ""
+}
