@@ -56,17 +56,34 @@ export const leerJson = async <T,>(r: Repo, ruta: string, ref = r.rama): Promise
 export const shaActual = async (r: Repo, ruta: string, ref = r.rama) =>
   (await pedir<{ sha: string }>(r, `/repos/${r.repo}/contents/${ruta}?ref=${encodeURIComponent(ref)}`)).sha;
 
+/* Un cambio de archivo dentro de una publicación: texto (JSON), imagen (en base64) o borrado */
+export type CambioArchivo =
+  | { ruta: string; contenido: string }
+  | { ruta: string; base64: string }
+  | { ruta: string; borrar: true };
+
 /* Commit + push de varios archivos a la vez. Devuelve el sha del commit nuevo */
-export const publicar = async (r: Repo, archivos: { ruta: string; contenido: string }[], mensaje: string) => {
+export const publicar = async (r: Repo, archivos: CambioArchivo[], mensaje: string) => {
   const rama = await pedir<{ object: { sha: string } }>(r, `/repos/${r.repo}/git/ref/heads/${r.rama}`);
   const padre = await pedir<{ tree: { sha: string } }>(r, `/repos/${r.repo}/git/commits/${rama.object.sha}`);
 
+  /* Las imágenes se suben primero como "blobs"; el texto va directo en el árbol; sha null = borrar */
+  const tree = await Promise.all(
+    archivos.map(async (a) => {
+      const base = { path: a.ruta, mode: "100644", type: "blob" };
+      if ("borrar" in a) return { ...base, sha: null };
+      if ("contenido" in a) return { ...base, content: a.contenido };
+      const blob = await pedir<{ sha: string }>(r, `/repos/${r.repo}/git/blobs`, {
+        method: "POST",
+        body: JSON.stringify({ content: a.base64, encoding: "base64" }),
+      });
+      return { ...base, sha: blob.sha };
+    }),
+  );
+
   const arbol = await pedir<{ sha: string }>(r, `/repos/${r.repo}/git/trees`, {
     method: "POST",
-    body: JSON.stringify({
-      base_tree: padre.tree.sha,
-      tree: archivos.map((a) => ({ path: a.ruta, mode: "100644", type: "blob", content: a.contenido })),
-    }),
+    body: JSON.stringify({ base_tree: padre.tree.sha, tree }),
   });
 
   const commit = await pedir<{ sha: string }>(r, `/repos/${r.repo}/git/commits`, {

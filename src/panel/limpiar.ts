@@ -1,7 +1,7 @@
 import type { Apartado, Carta, Plato } from "@/data/carta";
 import type { Evento } from "@/data/eventos";
 import type { GiftMenu } from "@/data/regalos";
-import type { PlatoTakeAway, TakeAway } from "@/data/takeaway";
+import type { FotoTakeAway, PlatoTakeAway, TakeAway } from "@/data/takeaway";
 
 /* Antes de publicar: quita espacios sobrantes, filas vacías y campos opcionales en blanco,
    para que el JSON quede igual de limpio que si se hubiera escrito a mano */
@@ -43,6 +43,9 @@ export const limpiarRegalos = (menus: GiftMenu[]): GiftMenu[] =>
       };
     });
 
+const limpiarFotos = (fotos: FotoTakeAway[]): FotoTakeAway[] =>
+  fotos.filter((f) => t(f.archivo)).map((f) => ({ archivo: t(f.archivo), nombre: t(f.nombre) }));
+
 export const limpiarTakeAway = (ta: TakeAway): TakeAway => ({
   etiqueta: t(ta.etiqueta),
   titulo: t(ta.titulo),
@@ -57,7 +60,8 @@ export const limpiarTakeAway = (ta: TakeAway): TakeAway => ({
     }))
     .filter((a) => a.titulo && a.platos.length),
   cierre: t(ta.cierre),
-  fotos: !!ta.fotos,
+  fotos: limpiarFotos(ta.fotos),
+  paginas: limpiarFotos(ta.paginas),
   plataforma: t(ta.plataforma),
   enlace: t(ta.enlace),
 });
@@ -88,6 +92,12 @@ export const problemas = (carta: Carta, eventos: Evento[], menus: GiftMenu[], ta
         lista.push("El Take Away tiene un apartado con platos pero sin nombre.");
     });
     if (!limpiarTakeAway(takeaway).apartados.length) lista.push("El Take Away necesita al menos un plato.");
+    takeaway.fotos.forEach((f, i) => {
+      if (!t(f.nombre)) lista.push(`La foto ${i + 1} del Take Away necesita el nombre del plato.`);
+    });
+    takeaway.paginas.forEach((f, i) => {
+      if (!t(f.nombre)) lista.push(`La página ${i + 1} de la carta original necesita un nombre (p. ej. «Portada»).`);
+    });
     if (t(takeaway.enlace) && !/^https?:\/\//i.test(t(takeaway.enlace)))
       lista.push("El enlace para pedir del Take Away debe empezar por https://");
   }

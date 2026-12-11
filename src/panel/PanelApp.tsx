@@ -3,9 +3,10 @@ import { ArrowUpRight, Check, Loader2, LogOut } from "lucide-react";
 import type { Carta } from "@/data/carta";
 import type { Evento } from "@/data/eventos";
 import type { GiftMenu } from "@/data/regalos";
-import type { TakeAway } from "@/data/takeaway";
+import { urlFoto, type TakeAway } from "@/data/takeaway";
 import { descifrarToken, type Acceso } from "./cifrado";
 import { ErrorGitHub, comprobarAcceso, estadoDespliegue, leerJson, publicar, shaActual, type Repo } from "./github";
+import { cambiosDeFotos, type ImagenNueva } from "./imagenes";
 import { aTexto, limpiarCarta, limpiarEventos, limpiarRegalos, limpiarTakeAway, problemas } from "./limpiar";
 import EditorCarta from "./EditorCarta";
 import EditorEventos from "./EditorEventos";
@@ -243,6 +244,8 @@ const PanelApp = () => {
   const [seccion, setSeccion] = useState<Seccion>("carta");
   const [errorCarga, setErrorCarga] = useState("");
   const [publicacion, setPublicacion] = useState<Publicacion>({ fase: "inactiva" });
+  /* Fotos del Take Away añadidas en esta sesión, por ruta (p. ej. "takeaway/foto-….jpg") */
+  const [nuevas, setNuevas] = useState<Record<string, ImagenNueva>>({});
   const [restaurando, setRestaurando] = useState(true);
 
   /* Lee los datos actuales de la web desde GitHub */
@@ -329,15 +332,18 @@ const PanelApp = () => {
       }
 
       const limpios = porSeccion((s) => limpiar(s, datos)) as unknown as Datos;
+      const fotos = cambiosDeFotos(JSON.parse(originales!.takeaway), limpios.takeaway, nuevas);
       const sha = await publicar(
         repo,
-        cambiadas.map((s) => ({ ruta: RUTAS[s], contenido: aTexto(limpios[s]) })),
+        [...cambiadas.map((s) => ({ ruta: RUTAS[s], contenido: aTexto(limpios[s]) })), ...fotos],
         `Panel: cambios en ${cambiadas.map((s) => NOMBRES[s]).join(", ")}`,
       );
 
       const nuevosShas = { ...shas };
       await Promise.all(cambiadas.map(async (s) => (nuevosShas[s] = await shaActual(repo, RUTAS[s], sha))));
       setShas(nuevosShas);
+      /* Ya subidas: se guarda solo la vista previa hasta que la web las tenga */
+      setNuevas((n) => Object.fromEntries(Object.entries(n).map(([k, v]) => [k, { url: v.url }])));
       setDatos(limpios);
       setOriginales(porSeccion((s) => textoLimpio(s, limpios)));
       setPublicacion({ fase: "desplegando" });
@@ -368,6 +374,8 @@ const PanelApp = () => {
   const descartar = () => {
     if (!originales || !confirm("¿Descartar todos los cambios sin publicar?")) return;
     setDatos(porSeccion((s) => JSON.parse(originales[s])) as unknown as Datos);
+    /* Las fotos añadidas y aún sin publicar se olvidan */
+    setNuevas((n) => Object.fromEntries(Object.entries(n).filter(([, v]) => !v.base64)));
     setPublicacion({ fase: "inactiva" });
   };
 
@@ -448,7 +456,14 @@ const PanelApp = () => {
         {seccion === "carta" && <EditorCarta carta={datos.carta} onCambio={editar("carta")} />}
         {seccion === "eventos" && <EditorEventos eventos={datos.eventos} onCambio={editar("eventos")} />}
         {seccion === "regalos" && <EditorRegalos menus={datos.regalos} onCambio={editar("regalos")} />}
-        {seccion === "takeaway" && <EditorTakeAway takeaway={datos.takeaway} onCambio={editar("takeaway")} />}
+        {seccion === "takeaway" && (
+          <EditorTakeAway
+            takeaway={datos.takeaway}
+            onCambio={editar("takeaway")}
+            vistaPrevia={(archivo) => nuevas[archivo]?.url ?? urlFoto(archivo)}
+            onImagenNueva={(archivo, imagen) => setNuevas((n) => ({ ...n, [archivo]: imagen }))}
+          />
+        )}
       </main>
 
       <Barra

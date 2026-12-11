@@ -1,6 +1,9 @@
-import type { ApartadoTakeAway, PlatoTakeAway, TakeAway } from "@/data/takeaway";
+import { useState } from "react";
+import { ImagePlus, Loader2 } from "lucide-react";
+import type { ApartadoTakeAway, FotoTakeAway, PlatoTakeAway, TakeAway } from "@/data/takeaway";
 import { Acciones, BotonAnadir, Cabecera, Campo, Tarjeta, Texto } from "./ui";
 import { cambiar, mover, quitar } from "./listas";
+import { nombreSugerido, prepararImagen, rutaNueva, type ImagenNueva } from "./imagenes";
 
 const FilaPlato = ({
   plato,
@@ -81,10 +84,128 @@ const TarjetaApartado = ({
   );
 };
 
-const EditorTakeAway = ({ takeaway, onCambio }: { takeaway: TakeAway; onCambio: (t: TakeAway) => void }) => {
+/* Lista de fotos con miniatura y nombre: se reordenan, se quitan y se añaden nuevas desde el móvil u ordenador */
+const ListaFotos = ({
+  titulo,
+  ayuda,
+  que,
+  fotos,
+  onCambio,
+  vistaPrevia,
+  onImagenNueva,
+  placeholder,
+  sugerencias,
+}: {
+  titulo: string;
+  ayuda: string;
+  que: string;
+  fotos: FotoTakeAway[];
+  onCambio: (f: FotoTakeAway[]) => void;
+  vistaPrevia: (archivo: string) => string;
+  onImagenNueva: (archivo: string, imagen: ImagenNueva) => void;
+  placeholder: string;
+  sugerencias?: string;
+}) => {
+  const [preparando, setPreparando] = useState(0);
+  const [error, setError] = useState("");
+
+  const anadir = async (archivos: FileList | null) => {
+    if (!archivos?.length) return;
+    setError("");
+    setPreparando(archivos.length);
+    const nuevas: FotoTakeAway[] = [];
+    for (const archivo of Array.from(archivos)) {
+      try {
+        const imagen = await prepararImagen(archivo);
+        const ruta = rutaNueva();
+        onImagenNueva(ruta, imagen);
+        nuevas.push({ archivo: ruta, nombre: nombreSugerido(archivo.name) });
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+      }
+      setPreparando((n) => n - 1);
+    }
+    if (nuevas.length) onCambio([...fotos, ...nuevas]);
+  };
+
+  return (
+    <section className="flex flex-col gap-4">
+      <div>
+        <h2 className="text-[13px] tracking-[0.2em] uppercase text-[#1A1D15]/60">{titulo}</h2>
+        <p className="text-[14px] text-[#1A1D15]/60 mt-1">{ayuda}</p>
+      </div>
+
+      {fotos.length > 0 && (
+        <ul className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+          {fotos.map((foto, i) => (
+            <li key={foto.archivo}>
+              <Tarjeta className="p-2.5 flex flex-col gap-2 h-full">
+                <img
+                  src={vistaPrevia(foto.archivo)}
+                  alt={foto.nombre}
+                  className="w-full aspect-[4/5] object-cover rounded bg-[#1A1D15]/5"
+                />
+                <Campo
+                  valor={foto.nombre}
+                  onCambio={(nombre) => onCambio(cambiar(fotos, i, { ...foto, nombre }))}
+                  placeholder={placeholder}
+                  sugerencias={sugerencias}
+                />
+                <div className="flex justify-center">
+                  <Acciones
+                    que={que}
+                    indice={i}
+                    total={fotos.length}
+                    onMover={(de, a) => onCambio(mover(fotos, de, a))}
+                    onBorrar={() => {
+                      if (confirm(`¿Quitar la ${que}${foto.nombre ? ` «${foto.nombre}»` : ""}?`)) onCambio(quitar(fotos, i));
+                    }}
+                  />
+                </div>
+              </Tarjeta>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="inline-flex items-center gap-2 rounded-md border border-dashed border-[#2A3320]/50 px-4 py-2.5 text-[15px] text-[#2A3320] hover:bg-[#2A3320]/[0.06] transition-colors cursor-pointer">
+          {preparando > 0 ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
+          {preparando > 0 ? "Preparando…" : `Añadir ${que}s`}
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            className="sr-only"
+            disabled={preparando > 0}
+            onChange={(e) => {
+              anadir(e.target.files);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        {error && <p className="text-[14px] text-[#A33A2C]" role="alert">{error}</p>}
+      </div>
+    </section>
+  );
+};
+
+const EditorTakeAway = ({
+  takeaway,
+  onCambio,
+  vistaPrevia,
+  onImagenNueva,
+}: {
+  takeaway: TakeAway;
+  onCambio: (t: TakeAway) => void;
+  vistaPrevia: (archivo: string) => string;
+  onImagenNueva: (archivo: string, imagen: ImagenNueva) => void;
+}) => {
   const set = (cambios: Partial<TakeAway>) => onCambio({ ...takeaway, ...cambios });
   const apartados = takeaway.apartados;
   const setApartados = (a: ApartadoTakeAway[]) => set({ apartados: a });
+  /* Al poner nombre a una foto se proponen los platos de la lista */
+  const nombresPlatos = [...new Set(apartados.flatMap((a) => a.platos.map((p) => p.nombre.trim()).filter(Boolean)))];
 
   return (
     <div className="flex flex-col gap-10">
@@ -125,23 +246,36 @@ const EditorTakeAway = ({ takeaway, onCambio }: { takeaway: TakeAway; onCambio: 
         </div>
       </section>
 
+      <datalist id="nombres-platos-takeaway">
+        {nombresPlatos.map((n) => <option key={n} value={n} />)}
+      </datalist>
+
+      <ListaFotos
+        titulo="Fotos de los platos"
+        ayuda="Salen en fila junto al título. Si quitas todas, la sección se muestra sin fotos."
+        que="foto"
+        fotos={takeaway.fotos}
+        onCambio={(fotos) => set({ fotos })}
+        vistaPrevia={vistaPrevia}
+        onImagenNueva={onImagenNueva}
+        placeholder="Nombre del plato"
+        sugerencias="nombres-platos-takeaway"
+      />
+
+      <ListaFotos
+        titulo="Carta original"
+        ayuda="Fotos de la carta impresa. Salen en pequeño debajo de los platos y se abren en grande."
+        que="página"
+        fotos={takeaway.paginas}
+        onCambio={(paginas) => set({ paginas })}
+        vistaPrevia={vistaPrevia}
+        onImagenNueva={onImagenNueva}
+        placeholder="Ej. Portada"
+      />
+
       <section className="flex flex-col gap-4">
-        <h2 className="text-[13px] tracking-[0.2em] uppercase text-[#1A1D15]/60">Fotos y pedido</h2>
+        <h2 className="text-[13px] tracking-[0.2em] uppercase text-[#1A1D15]/60">Pedido online</h2>
         <Tarjeta className="p-4 md:p-5 flex flex-col gap-4">
-          <label className="flex items-start gap-3 text-[15px] text-[#1A1D15]/80 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={takeaway.fotos}
-              onChange={(e) => set({ fotos: e.target.checked })}
-              className="w-5 h-5 mt-0.5 accent-[#2A3320] shrink-0"
-            />
-            <span>
-              Mostrar las fotos de los platos y la carta original
-              <span className="block text-[13px] text-[#1A1D15]/55 mt-0.5">
-                Son las fotos de la Carta de Navidad. Quítalas cuando ya no coincidan con los platos.
-              </span>
-            </span>
-          </label>
           <Campo
             etiqueta="Enlace para pedir online (opcional)"
             tipo="url"

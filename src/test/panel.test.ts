@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { aTexto, limpiarCarta, limpiarEventos, limpiarRegalos, limpiarTakeAway, problemas } from "@/panel/limpiar";
 import type { TakeAway } from "@/data/takeaway";
 import { descifrarToken } from "@/panel/cifrado";
+import { cambiosDeFotos, esRutaDeFoto, nombreSugerido } from "@/panel/imagenes";
 
 const leer = (ruta: string) => readFileSync(ruta, "utf-8");
 
@@ -41,7 +42,7 @@ describe("panel: limpiar antes de publicar", () => {
     const vacio: TakeAway = {
       etiqueta: "", titulo: " ", subtitulo: "", descripcion: "",
       apartados: [{ titulo: "Postres", platos: [{ nombre: " ", precio: "6€" }] }],
-      cierre: "", fotos: false, plataforma: "", enlace: "glovo.com",
+      cierre: "", fotos: [], paginas: [], plataforma: "", enlace: "glovo.com",
     };
     expect(limpiarTakeAway(vacio).apartados).toEqual([]);
     expect(problemas([[{ titulo: "A", platos: [{ nombre: "x" }] }]], [], [], vacio)).toHaveLength(3);
@@ -50,6 +51,46 @@ describe("panel: limpiar antes de publicar", () => {
       apartados: [{ titulo: " Postres ", platos: [{ nombre: " Flan ", nota: " ", precio: " 6€ " }] }] };
     expect(limpiarTakeAway(bien).apartados).toEqual([{ titulo: "Postres", platos: [{ nombre: "Flan", precio: "6€" }] }]);
     expect(problemas([[{ titulo: "A", platos: [{ nombre: "x" }] }]], [], [], bien)).toEqual([]);
+  });
+});
+
+describe("panel: fotos del Take Away", () => {
+  const base: TakeAway = {
+    etiqueta: "", titulo: "T", subtitulo: "", descripcion: "", cierre: "", plataforma: "", enlace: "",
+    apartados: [{ titulo: "A", platos: [{ nombre: "Flan" }] }],
+    fotos: [{ archivo: "takeaway/flan.jpg", nombre: "Flan" }, { archivo: "takeaway/callos.jpg", nombre: "Callos" }],
+    paginas: [{ archivo: "takeaway/portada.jpg", nombre: "Portada" }],
+  };
+
+  it("sube las fotos nuevas que siguen en la lista y borra las publicadas que se han quitado", () => {
+    const despues: TakeAway = {
+      ...base,
+      fotos: [{ archivo: "takeaway/flan.jpg", nombre: "Flan" }, { archivo: "takeaway/foto-nueva.jpg", nombre: "Tarta" }],
+    };
+    const nuevas = {
+      "takeaway/foto-nueva.jpg": { base64: "AAA", url: "blob:1" },
+      "takeaway/foto-descartada.jpg": { base64: "BBB", url: "blob:2" },  /* añadida y quitada antes de publicar */
+    };
+    expect(cambiosDeFotos(base, despues, nuevas)).toEqual([
+      { ruta: "public/takeaway/foto-nueva.jpg", base64: "AAA" },
+      { ruta: "public/takeaway/callos.jpg", borrar: true },
+    ]);
+  });
+
+  it("nunca toca archivos fuera de la carpeta de fotos", () => {
+    expect(esRutaDeFoto("takeaway/flan.jpg")).toBe(true);
+    expect(esRutaDeFoto("panel-acceso.json")).toBe(false);
+    expect(esRutaDeFoto("takeaway/../index.html")).toBe(false);
+    const raro: TakeAway = { ...base, fotos: [{ archivo: "../src/main.tsx", nombre: "x" }] };
+    expect(cambiosDeFotos(raro, { ...raro, fotos: [] }, {})).toEqual([]);
+  });
+
+  it("pide nombre para cada foto y propone uno a partir del archivo", () => {
+    const sinNombre: TakeAway = { ...base, fotos: [{ archivo: "takeaway/a.jpg", nombre: " " }] };
+    expect(problemas([[{ titulo: "A", platos: [{ nombre: "x" }] }]], [], [], sinNombre)).toHaveLength(1);
+    expect(nombreSugerido("tarta-de-queso.jpg")).toBe("Tarta de queso");
+    expect(nombreSugerido("IMG_2034.HEIC")).toBe("");
+    expect(nombreSugerido("WhatsApp Image 2026-11-28 at 12.54.04.jpeg")).toBe("");
   });
 });
 

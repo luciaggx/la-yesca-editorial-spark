@@ -1,44 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import rillette from "@/assets/delivery/rillette.jpg";
-import pate from "@/assets/delivery/pate.jpg";
-import gilda from "@/assets/delivery/gilda.jpg";
-import pimientosAnguila from "@/assets/delivery/pimientos-anguila.jpg";
-import ensaladilla from "@/assets/delivery/ensaladilla.jpg";
-import croquetas from "@/assets/delivery/croquetas.jpg";
-import albondigas from "@/assets/delivery/albondigas.jpg";
-import jarrete from "@/assets/delivery/jarrete.jpg";
-import callos from "@/assets/delivery/callos.jpg";
-import flan from "@/assets/delivery/flan.jpg";
-import tartaQueso from "@/assets/delivery/tarta-queso.jpg";
-import cartaPortada from "@/assets/delivery/carta-portada.jpg";
-import cartaEntrantes from "@/assets/delivery/carta-entrantes.jpg";
-import cartaPrincipales from "@/assets/delivery/carta-principales.jpg";
-import cartaPostres from "@/assets/delivery/carta-postres.jpg";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { takeaway } from "@/data/takeaway";
+import { takeaway, urlFoto } from "@/data/takeaway";
 import Reveal from "./Reveal";
 
-/* Los textos, los platos y el enlace de pedido se editan desde el panel (src/data/takeaway.json).
-   Las fotos de los platos y las páginas de la carta original son imágenes fijas de aquí abajo:
-   desde el panel solo se pueden mostrar u ocultar. */
+/* Todo el contenido (textos, platos, fotos, páginas de la carta y enlace de pedido) se edita
+   desde el panel, que guarda src/data/takeaway.json y sube las imágenes a public/takeaway/ */
 const TELEFONO = "686 186 079";
 const ENLACE_PLATAFORMA = takeaway.enlace;
 const PLATAFORMA = takeaway.plataforma || "la app de delivery";
-
-const fotos = [
-  { src: rillette,         plato: "Rillette de caza menor" },
-  { src: pate,             plato: "Paté de campaña de pato azulón y faisán" },
-  { src: gilda,            plato: "Gilda de pato" },
-  { src: pimientosAnguila, plato: "Ensalada de pimientos y anguila" },
-  { src: ensaladilla,      plato: "Ensaladilla rusa con perdiz" },
-  { src: croquetas,        plato: "Croquetas de jamón ibérico" },
-  { src: albondigas,       plato: "Albóndigas de corzo" },
-  { src: jarrete,          plato: "Jarrete de jabalí" },
-  { src: callos,           plato: "Callos de La Yesca" },
-  { src: flan,             plato: "Flan con nata" },
-  { src: tartaQueso,       plato: "Tarta de queso" },
-];
+const fotos = takeaway.fotos;
+const paginas = takeaway.paginas;
 
 /* Fotos de los platos en fila: se pueden deslizar a mano y avanzan solas cada pocos segundos.
    Se paran mientras el ratón está encima o justo después de tocarlas */
@@ -88,14 +60,14 @@ const GaleriaPlatos = () => {
         aria-label={`Fotos de los platos: ${takeaway.titulo}`}
       >
         {fotos.map((f) => (
-          <li key={f.plato} className="snap-start shrink-0 w-[72%] sm:w-[44%]">
+          <li key={f.archivo} className="snap-start shrink-0 w-[72%] sm:w-[44%]">
             <img
-              src={f.src}
-              alt={f.plato}
+              src={urlFoto(f.archivo)}
+              alt={f.nombre}
               loading="lazy"
               className="w-full aspect-[4/5] object-cover"
             />
-            <p className="texto-small mt-2.5">{f.plato}</p>
+            <p className="texto-small mt-2.5">{f.nombre}</p>
           </li>
         ))}
       </ul>
@@ -123,13 +95,6 @@ const GaleriaPlatos = () => {
 };
 
 /* Las páginas del cartel de la carta, en pequeño; al pulsar se abren en grande */
-const paginas = [
-  { src: cartaPortada,     titulo: "Portada" },
-  { src: cartaEntrantes,   titulo: "Entrantes" },
-  { src: cartaPrincipales, titulo: "Principales" },
-  { src: cartaPostres,     titulo: "Postres" },
-];
-
 const CartaOriginal = () => {
   const [abierta, setAbierta] = useState<number | null>(null);
   const pagina = abierta === null ? null : paginas[abierta];
@@ -141,14 +106,14 @@ const CartaOriginal = () => {
       <p className="texto-small opacity-80 sm:max-w-[16ch]">Ver la carta original</p>
       <ul className="flex gap-2.5 md:gap-3">
         {paginas.map((p, i) => (
-          <li key={p.titulo}>
+          <li key={p.archivo}>
             <button
               type="button"
               onClick={() => setAbierta(i)}
               className="block w-[68px] md:w-20 hover:opacity-80 transition-opacity"
-              aria-label={`Ver la carta en grande: ${p.titulo}`}
+              aria-label={`Ver la carta en grande: ${p.nombre}`}
             >
-              <img src={p.src} alt="" loading="lazy" className="w-full aspect-[4/5] object-cover" />
+              <img src={urlFoto(p.archivo)} alt="" loading="lazy" className="w-full aspect-[4/5] object-cover" />
             </button>
           </li>
         ))}
@@ -156,15 +121,15 @@ const CartaOriginal = () => {
 
       <Dialog open={pagina !== null} onOpenChange={(o) => !o && setAbierta(null)}>
         <DialogContent className="max-w-[min(92vw,640px)] p-0 gap-0 border-0 bg-transparent shadow-none text-[#E9E6D4] sm:rounded-none">
-          <DialogTitle className="sr-only">{takeaway.titulo} · {pagina?.titulo}</DialogTitle>
+          <DialogTitle className="sr-only">{takeaway.titulo} · {pagina?.nombre}</DialogTitle>
           {pagina && (
-            <img src={pagina.src} alt={`${takeaway.titulo}: ${pagina.titulo}`} className="w-full max-h-[80vh] object-contain" />
+            <img src={urlFoto(pagina.archivo)} alt={`${takeaway.titulo}: ${pagina.nombre}`} className="w-full max-h-[80vh] object-contain" />
           )}
           <div className="flex items-center justify-between mt-3">
             <button type="button" onClick={() => pasar(-1)} className="p-2.5 border border-[#E9E6D4]/40 hover:bg-[#E9E6D4]/10" aria-label="Página anterior">
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <span className="texto-small">{pagina?.titulo} · {(abierta ?? 0) + 1}/{paginas.length}</span>
+            <span className="texto-small">{pagina?.nombre} · {(abierta ?? 0) + 1}/{paginas.length}</span>
             <button type="button" onClick={() => pasar(1)} className="p-2.5 border border-[#E9E6D4]/40 hover:bg-[#E9E6D4]/10" aria-label="Página siguiente">
               <ArrowRight className="w-4 h-4" />
             </button>
@@ -211,7 +176,7 @@ const DeliverySection = () => (
 
       {/* Apertura: título y pedido a la izquierda, los platos en fotos a la derecha */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-10 md:items-center">
-        <Reveal className={takeaway.fotos ? "md:col-span-5" : "md:col-span-8"}>
+        <Reveal className={fotos.length ? "md:col-span-5" : "md:col-span-8"}>
           {takeaway.etiqueta && (
             <p className="font-['Jost'] font-light text-[12px] md:text-[13px] tracking-[0.22em] uppercase mb-4 md:mb-6">
               {takeaway.etiqueta}
@@ -225,7 +190,7 @@ const DeliverySection = () => (
           <BotonesPedido />
         </Reveal>
 
-        {takeaway.fotos && (
+        {fotos.length > 0 && (
           <Reveal delay={0.1} className="min-w-0 md:col-span-7">
             <GaleriaPlatos />
           </Reveal>
@@ -252,7 +217,7 @@ const DeliverySection = () => (
         ))}
       </div>
 
-      {takeaway.fotos && (
+      {paginas.length > 0 && (
         <Reveal className="mt-10 md:mt-14">
           <CartaOriginal />
         </Reveal>

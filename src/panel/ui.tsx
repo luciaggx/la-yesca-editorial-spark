@@ -19,6 +19,7 @@ export const Campo = ({
   ayuda,
   className = "",
   negrita = false,
+  sugerencias,
 }: {
   etiqueta?: string;
   valor: string;
@@ -28,6 +29,7 @@ export const Campo = ({
   ayuda?: string;
   className?: string;
   negrita?: boolean;
+  sugerencias?: string;   /* id de un <datalist> con valores que se proponen al escribir */
 }) => (
   <label className={`block ${className}`}>
     {etiqueta && <span className="block text-[13px] font-medium text-[#1A1D15]/70 mb-1">{etiqueta}</span>}
@@ -36,6 +38,7 @@ export const Campo = ({
       inputMode={tipo === "number" ? "decimal" : undefined}
       value={valor}
       placeholder={placeholder}
+      list={sugerencias}
       onChange={(e) => onCambio(e.target.value)}
       className={`${claseCampo} ${negrita ? "font-medium text-[17px]" : ""}`}
     />

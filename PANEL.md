@@ -23,7 +23,7 @@ Para cambiar la contraseña o renovar el token, repite los pasos 2 y 3.
 ## Cómo funciona
 
 - Los datos están en `src/data/carta.json`, `src/data/eventos.json`, `src/data/regalos.json` y `src/data/takeaway.json`.
-- En Take Away las fotos de los platos y la carta original son imágenes fijas (`src/assets/delivery/`): desde el panel solo se muestran u ocultan.
+- Las fotos del Take Away (platos y carta original) están en `public/takeaway/`. El panel las reduce a 1200 px, las sube al publicar y borra del repositorio las que se quitan.
 - La web no tiene servidor: el panel habla directamente con la API de GitHub usando el token.
 - El token va cifrado (PBKDF2 600.000 iteraciones + AES-GCM). El archivo es público, así que la seguridad
   depende de la contraseña: usa una frase larga (mínimo 10 caracteres, mejor 4–5 palabras).

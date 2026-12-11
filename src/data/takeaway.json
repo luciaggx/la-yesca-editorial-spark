@@ -77,7 +77,70 @@
     }
   ],
   "cierre": "Hasta el 22 de diciembre. Por teléfono, indícanos datos, unidades y fecha de recogida.",
-  "fotos": true,
+  "fotos": [
+    {
+      "archivo": "takeaway/rillette.jpg",
+      "nombre": "Rillette de caza menor"
+    },
+    {
+      "archivo": "takeaway/pate.jpg",
+      "nombre": "Paté de campaña de pato azulón y faisán"
+    },
+    {
+      "archivo": "takeaway/gilda.jpg",
+      "nombre": "Gilda de pato"
+    },
+    {
+      "archivo": "takeaway/pimientos-anguila.jpg",
+      "nombre": "Ensalada de pimientos y anguila"
+    },
+    {
+      "archivo": "takeaway/ensaladilla.jpg",
+      "nombre": "Ensaladilla rusa con perdiz"
+    },
+    {
+      "archivo": "takeaway/croquetas.jpg",
+      "nombre": "Croquetas de jamón ibérico"
+    },
+    {
+      "archivo": "takeaway/albondigas.jpg",
+      "nombre": "Albóndigas de corzo"
+    },
+    {
+      "archivo": "takeaway/jarrete.jpg",
+      "nombre": "Jarrete de jabalí"
+    },
+    {
+      "archivo": "takeaway/callos.jpg",
+      "nombre": "Callos de La Yesca"
+    },
+    {
+      "archivo": "takeaway/flan.jpg",
+      "nombre": "Flan con nata"
+    },
+    {
+      "archivo": "takeaway/tarta-queso.jpg",
+      "nombre": "Tarta de queso"
+    }
+  ],
+  "paginas": [
+    {
+      "archivo": "takeaway/carta-portada.jpg",
+      "nombre": "Portada"
+    },
+    {
+      "archivo": "takeaway/carta-entrantes.jpg",
+      "nombre": "Entrantes"
+    },
+    {
+      "archivo": "takeaway/carta-principales.jpg",
+      "nombre": "Principales"
+    },
+    {
+      "archivo": "takeaway/carta-postres.jpg",
+      "nombre": "Postres"
+    }
+  ],
   "plataforma": "",
   "enlace": ""
 }
