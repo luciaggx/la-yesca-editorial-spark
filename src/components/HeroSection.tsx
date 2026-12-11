@@ -1,3 +1,4 @@
+import { Instagram } from "lucide-react";
 import arbolSeta from "@/assets/arbol-seta.png";
 import DibujoTinta from "@/components/DibujoTinta";
 import { irASeccion } from "@/lib/scroll";
@@ -33,8 +34,17 @@ const HeroSection = () => (
       </div>
     </div>
 
-    <div className="hero-pie flex flex-wrap justify-between gap-x-8 gap-y-3 pt-4 pb-5 md:pt-7 md:pb-8">
+    <div className="hero-pie flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pt-4 pb-5 md:pt-7 md:pb-8">
       <span>Calle San Quintín 4 · San Lorenzo de El Escorial</span>
+      <a
+        href="https://www.instagram.com/la.yescataberna/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram de La Yesca"
+        className="p-1 -m-1 transition-colors hover:text-[#4A5530]"
+      >
+        <Instagram className="w-6 h-6" strokeWidth={1.5} aria-hidden="true" />
+      </a>
     </div>
   </section>
 );

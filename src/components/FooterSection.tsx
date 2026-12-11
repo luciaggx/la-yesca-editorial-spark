@@ -112,7 +112,7 @@ const FooterSection = () => (
         </nav>
         <div className="flex flex-wrap gap-x-8 gap-y-3">
           <a href="mailto:layescataberna@gmail.com" className="transition-colors hover:text-[#4A5530]">Contacto</a>
-          <a href="#" className="transition-colors hover:text-[#4A5530]">Instagram</a>
+          <a href="https://www.instagram.com/la.yescataberna/" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#4A5530]">Instagram</a>
         </div>
       </div>
 
