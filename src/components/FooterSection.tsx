@@ -132,9 +132,14 @@ const FooterSection = () => (
             Configurar cookies
           </button>
         </div>
-        <p className="hidden md:block opacity-75">
-          Grabado de dominio público de la Library of Congress, vía Wikimedia Commons:{" "}
-          <a className="enlace" href="https://commons.wikimedia.org/wiki/File:Vista_del_patio_de_los_reyes_en_el_real_monasterio_de_San_Lorenzo_del_escorial_mirado_desde_el_portico_LCCN2003673045.tif" target="_blank" rel="noopener noreferrer">Vista del patio de los reyes</a>.
+        {/* Obras de dominio público que usa la web (ver src/assets/mundo/credits.json).
+            El Aviso legal remite aquí, así que se ve también en el móvil. */}
+        <p className="opacity-75">
+          Ilustraciones de dominio público, vía Wikimedia Commons:{" "}
+          <a className="enlace" href="https://commons.wikimedia.org/wiki/File:Vista_del_patio_de_los_reyes_en_el_real_monasterio_de_San_Lorenzo_del_escorial_mirado_desde_el_portico_LCCN2003673045.tif" target="_blank" rel="noopener noreferrer">Vista del patio de los reyes</a>{" "}
+          (Library of Congress) y{" "}
+          <a className="enlace" href="https://commons.wikimedia.org/wiki/File:Die_S%C3%A4ugthiere_in_Abbildungen_nach_der_Natur,_mit_Beschreibungen_(Plate_CCXLVII.A)_(8608949561).jpg" target="_blank" rel="noopener noreferrer">lámina del ciervo</a>{" "}
+          (J. C. D. von Schreber, <i>Die Säugthiere</i>).
         </p>
       </div>
     </div>

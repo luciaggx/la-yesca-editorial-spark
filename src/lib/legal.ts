@@ -24,7 +24,7 @@ export const TITULAR = {
   telefono: "686 186 079",
   /* BORME núm. 27, de 10/02/2026, constitución inscrita el 03/02/2026 */
   registro: "Inscrita en el Registro Mercantil de Madrid, Hoja M-876694, inscripción 1ª",
-  web: "",                       // dominio definitivo, p. ej. "www.layesca.es"
+  web: "www.layesca.es",
 };
 
 export const ACTUALIZADO = "8 de diciembre de 2026";

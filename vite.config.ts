@@ -5,10 +5,12 @@ import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
-  // En GitHub Pages la web vive en /la-yesca-editorial-spark/
-  // En desarrollo y Netlify vive en /
-  base: mode === "production" && process.env.DEPLOY_TARGET === "ghpages"
-    ? "/la-yesca-editorial-spark/"
+  // Ruta donde vive la web. La pone el workflow de despliegue según lo que diga GitHub Pages:
+  //   sin dominio propio → /la-yesca-editorial-spark/ (luciaggx.github.io/la-yesca-editorial-spark/)
+  //   con www.layesca.es → /
+  // En desarrollo, o si no se indica, vive en /
+  base: mode === "production" && process.env.BASE_PATH
+    ? `${process.env.BASE_PATH.replace(/\/+$/, "")}/`
     : "/",
   server: {
     host: "::",

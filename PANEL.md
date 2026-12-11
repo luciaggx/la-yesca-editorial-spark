@@ -1,6 +1,7 @@
 # Panel de La Yesca
 
-La dueña entra en **`/panel.html`** (por ejemplo `https://luciaggx.github.io/la-yesca-editorial-spark/panel.html`),
+La dueña entra en **`/panel.html`** (`https://www.layesca.es/panel.html`; mientras no esté conectado el dominio,
+`https://luciaggx.github.io/la-yesca-editorial-spark/panel.html`),
 escribe su contraseña y puede cambiar **La carta**, **Eventos** y **Regala La Yesca**.
 Al pulsar **Publicar en la web** se hace un commit en `main` y GitHub Actions vuelve a desplegar la web (1–2 minutos).
 
