@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import hongo from "@/assets/hongo.png";
+import escorial from "@/assets/escorial-dibujo.svg";
 import Reveal from "./Reveal";
 
 /* App donde el cliente hace el pedido a domicilio */
@@ -9,8 +9,6 @@ const PedidoCasaSection = () => (
   <section id="a-domicilio" className="seccion hero-texto flex items-center">
     <div className="marco w-full flex flex-col items-center text-center">
       <Reveal className="flex flex-col items-center">
-        <img src={hongo} alt="" aria-hidden="true" className="w-20 md:w-28 mb-8 md:mb-10 opacity-90" />
-
         <p className="font-['Jost'] font-light text-[12px] md:text-[13px] tracking-[0.22em] uppercase mb-4 md:mb-6">
           Delivery
         </p>
@@ -30,6 +28,15 @@ const PedidoCasaSection = () => (
           Haz tu pedido
           <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
         </a>
+      </Reveal>
+
+      <Reveal delay={0.1} className="w-full max-w-4xl mt-12 md:mt-16">
+        <img
+          src={escorial}
+          alt="Dibujo del Monasterio de El Escorial"
+          loading="lazy"
+          className="w-full h-auto"
+        />
       </Reveal>
     </div>
   </section>
