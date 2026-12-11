@@ -33,7 +33,7 @@ jobs:
         run: npm ci
 
       # Pregunta a GitHub Pages dónde vive la web: devuelve "/la-yesca-editorial-spark"
-      # mientras no haya dominio propio y "" cuando www.layesca.es esté conectado en Settings → Pages
+      # mientras no haya dominio propio y "" cuando www.layescataberna.es esté conectado en Settings → Pages
       - id: pages
         uses: actions/configure-pages@v5
 
