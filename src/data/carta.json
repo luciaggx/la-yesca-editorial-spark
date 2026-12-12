@@ -24,7 +24,7 @@
           "precio": "2,80€ / (6 und) 15€"
         },
         {
-          "nombre": "Ensalada de pimientos asados y bacalao",
+          "nombre": "Ensalada de pimientos asados y anguila",
           "precio": "13€ / 24€"
         },
         {
@@ -36,8 +36,12 @@
           "precio": "4€"
         },
         {
-          "nombre": "Salmorejo, tomates y queso de La Cabezuela",
-          "precio": "14€"
+          "nombre": "Rillette de caza",
+          "precio": "9€"
+        },
+        {
+          "nombre": "Caldo de la Sierra (boletus, chupito)",
+          "precio": "5€"
         }
       ]
     },
@@ -49,32 +53,28 @@
           "precio": "13€ / 25€"
         },
         {
-          "nombre": "Jarrete de ciervo",
+          "nombre": "Jarrete de jabalí",
           "precio": "21€"
         },
         {
           "nombre": "Lomo de venado a la brasa",
-          "precio": "27€"
+          "precio": "29€"
         },
         {
-          "nombre": "Perdiz (guiso y brasa)",
-          "precio": "27€"
-        },
-        {
-          "nombre": "Chuletillas de jabalí a la brasa",
-          "precio": "24€"
+          "nombre": "Lentejas con perdiz",
+          "precio": "28€"
         },
         {
           "nombre": "Ancas de rana a la brasa",
           "precio": "19€"
         },
         {
-          "nombre": "Lentejas con pato azulón",
-          "precio": "30€"
-        },
-        {
           "nombre": "Pluma ibérica de bellota a la brasa",
           "precio": "26€"
+        },
+        {
+          "nombre": "Callos de La Yesca",
+          "precio": "23"
         }
       ]
     },
@@ -86,15 +86,19 @@
           "precio": "21€"
         },
         {
-          "nombre": "Setas a la segoviana",
-          "precio": "16€"
+          "nombre": "Setas de temporada",
+          "precio": "s/m"
         },
         {
-          "nombre": "Callos de La Yesca",
-          "precio": "23€"
+          "nombre": "Alcachofa, yema, papada y trufa negra",
+          "precio": "21€"
+        },
+        {
+          "nombre": "Liebre a la royal con trufa negra",
+          "precio": "32"
         }
       ],
-      "nota": "Pan del obrador de Abantos con mantequilla · 2€"
+      "nota": "Pan del obrador de Abantos con mantequilla · 2,50€"
     }
   ],
   [
