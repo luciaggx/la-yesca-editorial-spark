@@ -3,6 +3,7 @@
     "name": "Menú Aperitivo",
     "price": 55,
     "dibujo": "gildas",
+    "description": "- Disponible solo en barril o en mesa alta.",
     "items": [
       "Botella de Matabuey (Verdejo de Nava de la Asunción, Segovia)",
       "2 gildas de pato",
@@ -10,12 +11,13 @@
       "2 tapas de ensaladilla con perdiz",
       "Ración de ancas de rana a la brasa"
     ],
-    "nota": "Válido para dos personas",
+    "nota": "Válido para 2 personas. (Caduca a los 3 meses desde el día de la compra)",
     "enlace": ""
   },
   {
     "name": "Menú La Yesca",
     "price": 120,
+    "description": "Se requiere reservar mesa para el disfrute del menú.",
     "items": [
       "2 Panes del Obrador de Abantos con mantequilla de setas",
       "2 Gildas de pato curado en casa",
@@ -29,7 +31,7 @@
       "1 Botella de vino de la casa",
       "2 Cafés"
     ],
-    "nota": "Para 2 personas",
+    "nota": "Válido para 2 personas (Caduca a los 3 meses desde el día de la compra)",
     "enlace": ""
   }
 ]
